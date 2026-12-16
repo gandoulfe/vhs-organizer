@@ -102,7 +102,7 @@ struct AboutView: View {
             // Dédicace.
             VStack(spacing: 10) {
                 Image(systemName: "video.fill").font(.title2).foregroundStyle(.white.opacity(0.7))
-                Text("À la mémoire de Papa, Sarkis,")
+                Text("À la mémoire de mon papa, Sarkis,")
                     .font(.system(size: 20, weight: .medium, design: .serif))
                 Text("qui nous a filmés tout au long de notre enfance.\nGrâce à lui, ces souvenirs existent.")
                     .font(.system(size: 16, design: .serif)).italic()

@@ -61,7 +61,7 @@ L'app est créée dans `build/VHS Organizer.app`.
 
 ## Dédicace
 
-*À la mémoire de Papa, Sarkis, qui nous a filmés tout au long de notre enfance. Grâce à lui, ces souvenirs existent.*
+*À la mémoire de mon papa, Sarkis, qui nous a filmés tout au long de notre enfance. Grâce à lui, ces souvenirs existent.*
 
 ## Licence
 

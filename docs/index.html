@@ -120,11 +120,11 @@ section{padding:70px 0}
 .card p{color:var(--muted);font-size:15px}
 
 /* Steps */
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
-.step{padding:24px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--stroke)}
-.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
-  background:var(--accent);font-weight:800;margin-bottom:14px}
-.step h3{font-size:17px;margin-bottom:6px}.step p{color:var(--muted);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s;margin-top:10px}
+.step{padding:36px 30px 40px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--stroke)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:52px;height:52px;border-radius:50%;
+  background:var(--accent);font-weight:800;font-size:20px;margin-bottom:26px;box-shadow:0 10px 28px rgba(237,92,107,.35)}
+.step h3{font-size:21px;margin-bottom:12px;letter-spacing:-.01em}.step p{color:var(--muted);font-size:16px;line-height:1.65}
 
 /* Big numbers */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
@@ -194,25 +194,34 @@ footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;b
   </div>
   <div class="cassette-stage">
     <div class="halo"></div>
-    <svg class="cassette" viewBox="0 0 440 280" aria-label="Cassette VHS">
+    <svg class="cassette" viewBox="0 0 480 280" aria-label="Cassette VHS">
       <defs>
-        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#151226"/></linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2738"/><stop offset="1" stop-color="#121019"/></linearGradient>
         <linearGradient id="label" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffb36b"/><stop offset=".5" stop-color="#ffe46b"/>
           <stop offset=".75" stop-color="#6be3c4"/><stop offset="1" stop-color="#8b6bff"/></linearGradient>
-        <radialGradient id="tape" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#5a3a26"/><stop offset="1" stop-color="#3a2416"/></radialGradient>
+        <radialGradient id="tape" cx=".5" cy=".5" r=".5"><stop offset=".35" stop-color="#4a3122"/><stop offset=".9" stop-color="#2c1c12"/><stop offset="1" stop-color="#1c120b"/></radialGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.16)"/><stop offset=".45" stop-color="rgba(255,255,255,.02)"/><stop offset="1" stop-color="rgba(255,255,255,.08)"/></linearGradient>
       </defs>
-      <rect x="6" y="6" width="428" height="268" rx="22" fill="url(#body)" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
-      <rect x="40" y="28" width="360" height="62" rx="10" fill="url(#label)"/>
-      <text x="58" y="68" font-family="-apple-system,Helvetica" font-weight="800" font-size="24" fill="#1d1238">VACANCES 1990</text>
-      <rect x="92" y="112" width="256" height="104" rx="16" fill="#0c0a18" stroke="rgba(255,255,255,.12)"/>
-      <circle cx="160" cy="164" r="40" fill="url(#tape)"/><circle cx="280" cy="164" r="30" fill="url(#tape)"/>
-      <g class="reel"><circle cx="160" cy="164" r="17" fill="#f1edf9"/>
-        <g fill="#6b6385"><rect x="157" y="147" width="6" height="12" rx="2"/><rect x="157" y="147" width="6" height="12" rx="2" transform="rotate(120 160 164)"/><rect x="157" y="147" width="6" height="12" rx="2" transform="rotate(240 160 164)"/></g></g>
-      <g class="reel"><circle cx="280" cy="164" r="17" fill="#f1edf9"/>
-        <g fill="#6b6385"><rect x="277" y="147" width="6" height="12" rx="2"/><rect x="277" y="147" width="6" height="12" rx="2" transform="rotate(120 280 164)"/><rect x="277" y="147" width="6" height="12" rx="2" transform="rotate(240 280 164)"/></g></g>
-      <path d="M60 274 L90 238 H350 L380 274" fill="#100d1e" stroke="rgba(255,255,255,.1)"/>
-      <circle cx="34" cy="246" r="7" fill="#0c0a18"/><circle cx="406" cy="246" r="7" fill="#0c0a18"/>
+      <!-- Boîtier VHS : large, noir, angles peu arrondis -->
+      <rect x="4" y="8" width="472" height="264" rx="12" fill="url(#body)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+      <!-- Stries du dessus -->
+      <g stroke="rgba(255,255,255,.06)" stroke-width="2"><line x1="24" y1="16" x2="24" y2="34"/><line x1="34" y1="16" x2="34" y2="34"/><line x1="44" y1="16" x2="44" y2="34"/><line x1="54" y1="16" x2="54" y2="34"/><line x1="64" y1="16" x2="64" y2="34"/><line x1="74" y1="16" x2="74" y2="34"/><line x1="84" y1="16" x2="84" y2="34"/><line x1="94" y1="16" x2="94" y2="34"/><line x1="104" y1="16" x2="104" y2="34"/><line x1="114" y1="16" x2="114" y2="34"/><line x1="124" y1="16" x2="124" y2="34"/><line x1="134" y1="16" x2="134" y2="34"/><line x1="144" y1="16" x2="144" y2="34"/><line x1="154" y1="16" x2="154" y2="34"/><line x1="164" y1="16" x2="164" y2="34"/><line x1="174" y1="16" x2="174" y2="34"/><line x1="184" y1="16" x2="184" y2="34"/><line x1="194" y1="16" x2="194" y2="34"/><line x1="204" y1="16" x2="204" y2="34"/><line x1="214" y1="16" x2="214" y2="34"/><line x1="224" y1="16" x2="224" y2="34"/><line x1="234" y1="16" x2="234" y2="34"/><line x1="244" y1="16" x2="244" y2="34"/><line x1="254" y1="16" x2="254" y2="34"/><line x1="264" y1="16" x2="264" y2="34"/><line x1="274" y1="16" x2="274" y2="34"/><line x1="284" y1="16" x2="284" y2="34"/><line x1="294" y1="16" x2="294" y2="34"/><line x1="304" y1="16" x2="304" y2="34"/><line x1="314" y1="16" x2="314" y2="34"/><line x1="324" y1="16" x2="324" y2="34"/><line x1="334" y1="16" x2="334" y2="34"/><line x1="344" y1="16" x2="344" y2="34"/><line x1="354" y1="16" x2="354" y2="34"/><line x1="364" y1="16" x2="364" y2="34"/><line x1="374" y1="16" x2="374" y2="34"/><line x1="384" y1="16" x2="384" y2="34"/><line x1="394" y1="16" x2="394" y2="34"/><line x1="404" y1="16" x2="404" y2="34"/><line x1="414" y1="16" x2="414" y2="34"/><line x1="424" y1="16" x2="424" y2="34"/><line x1="434" y1="16" x2="434" y2="34"/><line x1="444" y1="16" x2="444" y2="34"/><line x1="454" y1="16" x2="454" y2="34"/></g>
+      <!-- Étiquette -->
+      <rect x="28" y="44" width="424" height="56" rx="6" fill="url(#label)"/>
+      <text x="46" y="81" font-family="-apple-system,Helvetica" font-weight="800" font-size="24" fill="#1d1238">VACANCES 1990</text>
+      <text x="436" y="81" text-anchor="end" font-family="-apple-system,Helvetica" font-weight="700" font-size="14" fill="#1d1238">E-180</text>
+      <!-- Grande fenêtre : bande et bobines -->
+      <rect x="44" y="116" width="392" height="122" rx="10" fill="#08070d" stroke="rgba(255,255,255,.12)"/>
+      <circle cx="140" cy="177" r="56" fill="url(#tape)"/>
+      <circle cx="340" cy="177" r="36" fill="url(#tape)"/>
+      <path d="M140 233 L340 213" stroke="#2c1c12" stroke-width="3"/>
+      <g class="reel"><circle cx="140" cy="177" r="24" fill="#e9e5f2"/><circle cx="140" cy="177" r="9" fill="#8d86a3"/><g fill="#8d86a3"><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(0 140 177)"/><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(60 140 177)"/><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(120 140 177)"/><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(180 140 177)"/><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(240 140 177)"/><rect x="137" y="155" width="6" height="9" rx="1.5" transform="rotate(300 140 177)"/></g></g>
+      <g class="reel"><circle cx="340" cy="177" r="24" fill="#e9e5f2"/><circle cx="340" cy="177" r="9" fill="#8d86a3"/><g fill="#8d86a3"><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(0 340 177)"/><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(60 340 177)"/><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(120 340 177)"/><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(180 340 177)"/><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(240 340 177)"/><rect x="337" y="155" width="6" height="9" rx="1.5" transform="rotate(300 340 177)"/></g></g>
+      <rect x="44" y="116" width="392" height="122" rx="10" fill="url(#glass)"/>
+      <!-- Logo -->
+      <text x="440" y="262" text-anchor="end" font-family="-apple-system,Helvetica" font-weight="900" font-style="italic" font-size="18" fill="rgba(255,255,255,.75)" letter-spacing="2">VHS</text>
+      <text x="40" y="262" font-family="-apple-system,Helvetica" font-weight="600" font-size="11" fill="rgba(255,255,255,.4)" letter-spacing="1">PAL · SECAM</text>
     </svg>
   </div>
 </header>
@@ -311,7 +320,7 @@ footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;b
 <section class="dedication reveal">
   <div class="frame">
     <div class="cam">🎥</div>
-    <h2>À la mémoire de Papa, Sarkis,</h2>
+    <h2>À la mémoire de mon papa, Sarkis,</h2>
     <p>qui nous a filmés tout au long de notre enfance.<br>Grâce à lui, ces souvenirs existent.</p>
   </div>
 </section>
