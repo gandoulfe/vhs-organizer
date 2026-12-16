@@ -5,7 +5,7 @@ import Vision
 
 enum AnalyzerError: LocalizedError {
     case unreadable
-    var errorDescription: String? { "vidéo illisible" }
+    var errorDescription: String? { L("vidéo illisible") }
 }
 
 /// Préanalyse : 1 image par seconde → histogramme, luminosité, date incrustée (OCR).

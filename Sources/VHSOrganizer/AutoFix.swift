@@ -13,11 +13,11 @@ enum AutoFix {
 
     static func analyze(url: URL, seg: Segment, sync: AudioSync) async -> Result {
         var r = Result()
-        guard !seg.isEmpty, seg.duration > 2 else { r.findings = ["Séquence vide ou trop courte : rien à corriger."]; return r }
+        guard !seg.isEmpty, seg.duration > 2 else { r.findings = [L("Séquence vide ou trop courte : rien à corriger.")]; return r }
         let (img, f1) = await analyzeImage(url: url, seg: seg)
         let (aud, f2) = await analyzeAudio(url: url, seg: seg, sync: sync)
         r.image = img; r.audio = aud; r.findings = f1 + f2
-        if r.findings.isEmpty { r.findings = ["Rien de notable : image et son corrects."] }
+        if r.findings.isEmpty { r.findings = [L("Rien de notable : image et son corrects.")] }
         return r
     }
 
@@ -41,7 +41,7 @@ enum AutoFix {
                   let s = frameStats(cg), s.mean > 0.06, s.p99 - s.p1 > 0.08 else { continue }
             stats.append(s)
         }
-        guard stats.count >= 3 else { return (.none, ["Image trop sombre ou vide pour être analysée."]) }
+        guard stats.count >= 3 else { return (.none, [L("Image trop sombre ou vide pour être analysée.")]) }
         func med(_ f: (FrameStats) -> Double) -> Double { let v = stats.map(f).sorted(); return v[v.count / 2] }
 
         var fix = ImageFix.none
@@ -49,31 +49,31 @@ enum AutoFix {
         // Tons
         let p1 = med(\.p1), p99 = med(\.p99), mean = med(\.mean)
         let spread = p99 - p1
-        if spread < 0.82 { fix.contrast = min(1.25, max(1, 0.9 / spread)); notes.append("image terne") }
-        if mean < 0.33 { fix.brightness = min(0.1, (0.42 - mean) * 0.5); notes.append("image sombre") }
-        else if mean > 0.66 { fix.brightness = max(-0.06, (0.58 - mean) * 0.4); notes.append("image surexposée") }
+        if spread < 0.82 { fix.contrast = min(1.25, max(1, 0.9 / spread)); notes.append(L("image terne")) }
+        if mean < 0.33 { fix.brightness = min(0.1, (0.42 - mean) * 0.5); notes.append(L("image sombre")) }
+        else if mean > 0.66 { fix.brightness = max(-0.06, (0.58 - mean) * 0.4); notes.append(L("image surexposée")) }
         // Couleurs
         let sat = med(\.sat)
-        if sat < 0.24 { fix.saturation = min(1.35, max(1, 0.28 / max(sat, 0.05))); notes.append("couleurs délavées") }
+        if sat < 0.24 { fix.saturation = min(1.35, max(1, 0.28 / max(sat, 0.05))); notes.append(L("couleurs délavées")) }
         let casts = stats.compactMap(\.cast)
         if casts.count >= 3 {
             let r = casts.map(\.r).sorted()[casts.count / 2], g = casts.map(\.g).sorted()[casts.count / 2], b = casts.map(\.b).sorted()[casts.count / 2]
             // Correction à moitié seulement : une dominante mesurée sur quelques images reste approximative.
             let w = 0.5 * (b - r) / (0.12 * (b + r)), t = 0.5 * (1 - (r + b) / 2 / g) / 0.08
-            if abs(w) > 0.12 { fix.warmth = min(0.35, max(-0.35, w)); notes.append(w > 0 ? "dominante bleue (froide)" : "dominante jaune-orangée") }
-            if abs(t) > 0.15 { fix.tint = min(0.35, max(-0.35, t)); notes.append(t > 0 ? "dominante verte" : "dominante magenta") }
+            if abs(w) > 0.12 { fix.warmth = min(0.35, max(-0.35, w)); notes.append(w > 0 ? L("dominante bleue (froide)") : L("dominante jaune-orangée")) }
+            if abs(t) > 0.15 { fix.tint = min(0.35, max(-0.35, t)); notes.append(t > 0 ? L("dominante verte") : L("dominante magenta")) }
         }
         // Bruit et netteté
         let noise = med(\.noise)
-        if noise > 1.2 { fix.denoise = min(0.8, (noise - 1.2) / 3 + 0.2); notes.append(noise > 3 ? "beaucoup de grain" : "grain visible") }
+        if noise > 1.2 { fix.denoise = min(0.8, (noise - 1.2) / 3 + 0.2); notes.append(noise > 3 ? L("beaucoup de grain") : L("grain visible")) }
         fix.sharpen = max(0, min(0.3, 0.25 - 0.25 * fix.denoise))
         // Couleurs qui bavent
         let chroma = med(\.chroma)
-        if chroma >= 1 { fix.chromaShift = min(6, chroma.rounded()); notes.append("couleurs décalées de \(Int(fix.chromaShift)) px") }
+        if chroma >= 1 { fix.chromaShift = min(6, chroma.rounded()); notes.append(LF("couleurs décalées de %d px", Int(fix.chromaShift))) }
         // Bande du bas
         let band = med(\.band)
-        if band > 0.008 { fix.cropBottom = min(0.06, band + 0.005); notes.append("parasites en bas de l'image") }
-        return (fix, notes.isEmpty ? [] : ["Image : " + notes.joined(separator: ", ") + "."])
+        if band > 0.008 { fix.cropBottom = min(0.06, band + 0.005); notes.append(L("parasites en bas de l'image")) }
+        return (fix, notes.isEmpty ? [] : [LF("Image : %@.", notes.joined(separator: ", "))])
     }
 
     /// Mesures d'une image (pixels ramenés en RGBA 8 bits).
@@ -178,7 +178,7 @@ enum AutoFix {
         let a0 = sync.audioTime(at: t0), a1 = sync.audioTime(at: t0 + len)
         let rate = 16000.0
         guard let x = await readAudio(url: url, from: a0, to: a1, rate: rate), x.count > Int(rate) * 2 else {
-            return (.none, ["Son : aucun son lisible."])
+            return (.none, [L("Son : aucun son lisible.")])
         }
         var fix = AudioFix.none
         var notes: [String] = []
@@ -200,7 +200,7 @@ enum AutoFix {
         let hfRatio = quiet.map { $0.hf / max($0.rms, 1e-6) }.sorted()[quiet.count / 2]
         if floorDB > -58 && hfRatio > 0.45 {
             fix.hiss = min(0.8, max(0.25, (floorDB + 60) / 25))
-            notes.append(fix.hiss > 0.5 ? "souffle marqué" : "léger souffle")
+            notes.append(fix.hiss > 0.5 ? L("souffle marqué") : L("léger souffle"))
         }
         // Ronflement : 50 et 100 Hz nettement au-dessus des fréquences voisines, dans les passages calmes.
         var humScore = 0.0, cntQ = 0
@@ -211,7 +211,7 @@ enum AutoFix {
             let o = goertzel(seg, 37, rate) + goertzel(seg, 73, rate) + goertzel(seg, 130, rate) * 0.67
             humScore += h / max(o, 1e-12); cntQ += 1
         }
-        if cntQ > 10 && humScore / Double(cntQ) > 6 { fix.hum = true; notes.append("ronflement électrique") }
+        if cntQ > 10 && humScore / Double(cntQ) > 6 { fix.hum = true; notes.append(L("ronflement électrique")) }
         // Craquements : sauts isolés très supérieurs aux variations habituelles.
         var diffs = [Double](); diffs.reserveCapacity(x.count / 4)
         for k in stride(from: 1, to: x.count, by: 4) { diffs.append(abs(x[k] - x[k - 1])) }
@@ -222,12 +222,12 @@ enum AutoFix {
             if d > max(0.08, 25 * typical) && abs(x[k + 1] - x[k - 2]) < d * 0.5 { clicks += 1; k += Int(rate * 0.01) } else { k += 1 }
         }
         let perMin = Double(clicks) / (Double(x.count) / rate / 60)
-        if perMin > 15 { fix.declick = true; notes.append("craquements") }
+        if perMin > 15 { fix.declick = true; notes.append(L("craquements")) }
         // Volume : trop faible ou très irrégulier.
         if loudDB < -22 || loudDB - db(sortedRMS[sortedRMS.count / 2]) > 22 {
-            fix.normalize = true; notes.append(loudDB < -22 ? "son faible" : "volume irrégulier")
+            fix.normalize = true; notes.append(loudDB < -22 ? L("son faible") : L("volume irrégulier"))
         }
-        return (fix, notes.isEmpty ? [] : ["Son : " + notes.joined(separator: ", ") + "."])
+        return (fix, notes.isEmpty ? [] : [LF("Son : %@.", notes.joined(separator: ", "))])
     }
 
     static func goertzel(_ s: [Double], _ f: Double, _ rate: Double) -> Double {

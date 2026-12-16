@@ -25,7 +25,7 @@ struct AboutView: View {
                     Spacer()
                 }
                 Picker("", selection: $onglet) {
-                    ForEach(AideOnglet.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    ForEach(AideOnglet.allCases) { Text(L($0.rawValue)).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented).labelsHidden()
 
@@ -97,10 +97,10 @@ struct AboutView: View {
 
     private func raccourci(_ k: String, _ d: String) -> some View {
         GridRow {
-            Text(k).font(.system(.body, design: .monospaced).weight(.semibold))
+            Text(L(k)).font(.system(.body, design: .monospaced).weight(.semibold))
                 .padding(.horizontal, 8).padding(.vertical, 2)
                 .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 6))
-            Text(d).foregroundStyle(.secondary)
+            Text(L(d)).foregroundStyle(.secondary)
         }
     }
 
@@ -124,7 +124,7 @@ struct AboutView: View {
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.white.opacity(0.15)))
             .padding(.bottom, 6)
 
-            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1")")
+            Text(LF("Version %@", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1"))
                 .font(.headline)
             Text("VHS Organizer analyse les vidéos de cassettes VHS numérisées, repère les différents événements qu'elles contiennent (en s'appuyant notamment sur la date incrustée par le caméscope), puis vous aide à les découper en vidéos indépendantes, datées et nommées.")
             Text("Fonctionnement").font(.headline).padding(.top, 6)
@@ -178,7 +178,7 @@ struct AboutView: View {
 
     private func contactLink(_ title: String, _ icon: String, _ url: String) -> some View {
         Link(destination: URL(string: url)!) {
-            Label(title, systemImage: icon).font(.callout)
+            Label(L(title), systemImage: icon).font(.callout)
                 .padding(.horizontal, 12).padding(.vertical, 7)
                 .background(Capsule().fill(.white.opacity(0.12)))
         }
@@ -219,8 +219,8 @@ private struct Etape: View {
                 Image(systemName: icone).foregroundStyle(.white)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(n). \(titre)").font(.headline)
-                Text(texte).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("\(n). " + L(titre)).font(.headline)
+                Text(L(texte)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -232,7 +232,7 @@ private struct Puce: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle().fill(Theme.coral).frame(width: 6, height: 6)
-            Text(texte).fixedSize(horizontal: false, vertical: true)
+            Text(L(texte)).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -243,7 +243,7 @@ struct AideLink: View {
     var body: some View {
         Menu {
             ForEach(AideOnglet.allCases) { o in
-                Button(o.rawValue) { ouvrirAide(o, openWindow) }
+                Button(L(o.rawValue)) { ouvrirAide(o, openWindow) }
             }
         } label: {
             Label("Aide et à propos", systemImage: "questionmark.circle")

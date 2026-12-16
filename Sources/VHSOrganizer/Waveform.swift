@@ -116,8 +116,8 @@ struct WaveformStrip: View {
                 }
                 VStack {
                     HStack {
-                        Text(drag == 0 ? "Glissez la vague pour amener un bruit net sous le trait (image affichée)"
-                                       : String(format: "Son %@%.2f s", drag > 0 ? "+" : "−", abs(drag)).replacingOccurrences(of: ".", with: ","))
+                        Text(drag == 0 ? L("Glissez la vague pour amener un bruit net sous le trait (image affichée)")
+                                       : LF("Son %@%.2f s", drag > 0 ? "+" : "−", abs(drag)))
                             .font(.caption2).foregroundStyle(.secondary)
                         Spacer()
                     }

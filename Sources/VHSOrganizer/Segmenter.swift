@@ -89,7 +89,7 @@ enum Segmenter {
                     let strong = merged[k - 1].count >= 3 && merged[k].count >= 3
                     // Long passage sans date entre les deux : la coupure exacte est incertaine.
                     let gap = s[b].t - s[a].t
-                    var reason = "La date incrustée passe du \(Timecode.frenchDate(merged[k - 1].date)) au \(Timecode.frenchDate(merged[k].date))"
+                    var reason = "La date incrustée passe du \(Timecode.storedDate(merged[k - 1].date)) au \(Timecode.storedDate(merged[k].date))"
                     if gap > 180 { reason += " — aucune date lisible entre \(Timecode.format(s[a].t)) et \(Timecode.format(s[b].t)), coupure à vérifier" }
                     bounds.append(Bound(t: bestCut(a, b, s, diff, black), conf: (strong ? 0.9 : 0.6) - (gap > 180 ? 0.2 : 0),
                                         reason: reason))

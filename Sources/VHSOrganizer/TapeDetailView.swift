@@ -169,7 +169,7 @@ final class PlayerModel: ObservableObject {
 
     /// Écoute 10 s du son corrigé, en même temps que l'image (son du lecteur coupé).
     func listenCorrected(source: URL, sync: AudioSync, fix: AudioFix) async throws {
-        guard let ff = Exporter.ffmpegURL else { throw Exporter.ExportError.failed("FFmpeg est nécessaire pour l'écoute.") }
+        guard let ff = Exporter.ffmpegURL else { throw Exporter.ExportError.failed(L("FFmpeg est nécessaire pour l'écoute.")) }
         stopListening()
         let t = time
         let a0 = sync.audioTime(at: t), a1 = sync.audioTime(at: t + 10)
@@ -405,7 +405,7 @@ struct TapeDetailView: View {
                             if seg.isRejected {
                                 Button("Rétablir") { tape.setRejected(seg.id, false) }
                             } else {
-                                Button(seg.accepted ? "Retirer la validation" : "Valider") { var s = seg; s.accepted.toggle(); tape.update(s) }
+                                Button(L(seg.accepted ? "Retirer la validation" : "Valider")) { var s = seg; s.accepted.toggle(); tape.update(s) }
                                 Button("Refuser") { tape.setRejected(seg.id, true) }
                             }
                             Divider()
@@ -452,7 +452,7 @@ struct TapeDetailView: View {
         .onChange(of: fixAtPlayhead) { _, f in if !showRetouche { pm.setImageFix(f) } }
         .onChange(of: showRetouche) { _, open in if !open { pm.setImageFix(fixAtPlayhead) } }
         .navigationTitle(tape.name)
-        .navigationSubtitle(tape.analysis.map { "\(Timecode.format($0.duration)) · \($0.segments.count) séquences" } ?? "")
+        .navigationSubtitle(tape.analysis.map { Timecode.format($0.duration) + " · " + ($0.segments.count == 1 ? L("1 séquence") : LF("%d séquences", $0.segments.count)) } ?? "")
         .toolbar {
             if tape.analysis != nil {
                 ToolbarItemGroup {
@@ -487,10 +487,10 @@ struct AnalyzePrompt: View {
         VStack(spacing: 18) {
             switch tape.status {
             case .analyzing:
-                Text(tape.preparing ? "Préparation de la vidéo" : "Analyse en cours").font(.title2.bold())
-                ProgressRing(progress: tape.progress, subtitle: tape.remaining.map { "reste \($0)" })
-                Text(tape.preparing ? "Ce format (\(tape.url.pathExtension.uppercased())) n'est pas lu par macOS : l'app en fait d'abord une copie MP4 de travail. L'original n'est pas modifié."
-                                    : "Une image par seconde : plans, noirs, et date incrustée par le caméscope.")
+                Text(L(tape.preparing ? "Préparation de la vidéo" : "Analyse en cours")).font(.title2.bold())
+                ProgressRing(progress: tape.progress, subtitle: tape.remaining.map { LF("reste %@", $0) })
+                Text(tape.preparing ? LF("Ce format (%@) n'est pas lu par macOS : l'app en fait d'abord une copie MP4 de travail. L'original n'est pas modifié.", tape.url.pathExtension.uppercased())
+                                    : L("Une image par seconde : plans, noirs, et date incrustée par le caméscope."))
                     .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Button { library.pauseQueue() } label: { Label("Pause", systemImage: "pause.fill") }
                     .buttonStyle(.bordered)
@@ -530,9 +530,9 @@ struct DecisionSummary: View {
         let no = real.filter(\.isRejected).count
         let todo = real.count - ok - no
         HStack(spacing: 10) {
-            StatusPill(text: "\(ok) validée(s)", color: Theme.mint, systemImage: "checkmark")
-            StatusPill(text: "\(todo) à décider", color: .orange, systemImage: "questionmark")
-            StatusPill(text: "\(no) refusée(s)", color: .gray, systemImage: "xmark")
+            StatusPill(text: LF("%d validée(s)", ok), color: Theme.mint, systemImage: "checkmark")
+            StatusPill(text: LF("%d à décider", todo), color: .orange, systemImage: "questionmark")
+            StatusPill(text: LF("%d refusée(s)", no), color: .gray, systemImage: "xmark")
             GeometryReader { g in
                 let total = max(1, CGFloat(real.count))
                 HStack(spacing: 2) {
@@ -614,12 +614,12 @@ struct SegmentRow: View {
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)
-            .help(seg.accepted ? "Validée : sera exportée" : "Cliquer pour valider")
+            .help(L(seg.accepted ? "Validée : sera exportée" : "Cliquer pour valider"))
             ThumbView(url: url, time: seg.thumbTime)
                 .frame(width: 96, height: 72)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text("\(index). \(seg.title)" + (seg.isRejected ? " — refusée" : "")).font(.body.weight(.medium)).lineLimit(1)
+                    Text("\(index). " + Disp.title(seg.title) + (seg.isRejected ? L(" — refusée") : "")).font(.body.weight(.medium)).lineLimit(1)
                     if seg.hasFix { Image(systemName: "wand.and.rays").font(.caption).foregroundStyle(Theme.coral).help("Séquence retouchée") }
                 }
                     .strikethrough(seg.isRejected)
@@ -648,9 +648,9 @@ struct ConfidenceBadge: View {
     let value: Double
     var body: some View {
         let (label, color): (String, Color) = value >= 0.8 ? ("sûre", .green) : value >= 0.5 ? ("probable", .orange) : ("à vérifier", .red)
-        Text(label).font(.caption2.bold()).padding(.horizontal, 6).padding(.vertical, 2)
+        Text(L(label)).font(.caption2.bold()).padding(.horizontal, 6).padding(.vertical, 2)
             .background(color.opacity(0.18), in: Capsule()).foregroundStyle(color)
-            .help("Confiance de la découpe : \(Int(value * 100)) %")
+            .help(LF("Confiance de la découpe : %d %%", Int(value * 100)))
     }
 }
 
@@ -724,8 +724,7 @@ struct AudioSyncControl: View {
             if !tape.audioSync.points.isEmpty {
                 Menu {
                     ForEach(Array(tape.audioSync.points.enumerated()), id: \.offset) { _, p in
-                        Button(String(format: "%@ : son %@%.2f s", Timecode.format(p.t), p.off >= 0 ? "+" : "−", abs(p.off))
-                            .replacingOccurrences(of: ".", with: ",")) { pm.seek(p.t) }
+                        Button(LF("%@ : son %@%.2f s", Timecode.format(p.t), p.off >= 0 ? "+" : "−", abs(p.off))) { pm.seek(p.t) }
                     }
                     Divider()
                     Button("Supprimer le repère le plus proche") {
@@ -733,7 +732,7 @@ struct AudioSyncControl: View {
                     }
                     Button("Effacer tous les repères", role: .destructive) { apply(AudioSync()) }
                 } label: {
-                    Text("\(tape.audioSync.points.count) repère(s)").font(.caption)
+                    Text(LF("%d repère(s)", tape.audioSync.points.count)).font(.caption)
                 }
                 .menuStyle(.borderlessButton).fixedSize()
                 .help("Liste des repères : cliquer sur l'un pour y aller")
@@ -745,8 +744,8 @@ struct AudioSyncControl: View {
 
     private var label: String {
         let o = here
-        if abs(o) < 0.001 { return "Son : 0" }
-        return String(format: "Son : %@%.2f s", o > 0 ? "+" : "−", abs(o)).replacingOccurrences(of: ".", with: ",")
+        if abs(o) < 0.001 { return L("Son : 0") }
+        return LF("Son : %@%.2f s", o > 0 ? "+" : "−", abs(o))
     }
 
     private func change(_ d: Double) {

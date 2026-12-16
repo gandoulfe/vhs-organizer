@@ -184,7 +184,7 @@ struct CompareCurtain: View {
     }
 
     private func label(_ s: String) -> some View {
-        Text(s).font(.caption.bold()).foregroundStyle(.white)
+        Text(L(s)).font(.caption.bold()).foregroundStyle(.white)
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(.black.opacity(0.55), in: Capsule())
     }
@@ -219,12 +219,12 @@ struct RetouchePanel: View {
                         .toggleStyle(.switch).controlSize(.small)
                 }
                 if let seg {
-                    Label(seg.title, systemImage: "film").font(.headline).lineLimit(1)
+                    Label(Disp.title(seg.title), systemImage: "film").font(.headline).lineLimit(1)
                     Text("Réglage de cette séquence, visible tout de suite dans le lecteur et appliqué à l'export.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Button { applyToAll() } label: {
-                    Label(appliedAll ? "Appliqué à toutes les séquences ✓" : "Appliquer à toutes les séquences",
+                    Label(L(appliedAll ? "Appliqué à toutes les séquences ✓" : "Appliquer à toutes les séquences"),
                           systemImage: "square.stack.3d.down.forward")
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10))
@@ -263,7 +263,7 @@ struct RetouchePanel: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
                     ForEach(ImageFix.presets, id: \.0) { name, fix in
                         Button { set(fix) } label: {
-                            Text(name).font(.callout.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 8)
+                            Text(L(name)).font(.callout.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 8)
                                 .background(image == fix ? AnyShapeStyle(Theme.coral.opacity(0.7)) : AnyShapeStyle(.white.opacity(0.08)),
                                             in: RoundedRectangle(cornerRadius: 10))
                                 .foregroundStyle(.white)
@@ -294,7 +294,7 @@ struct RetouchePanel: View {
                     Toggle("Volume égalisé", isOn: $audio.normalize)
                     HStack {
                         Button { Task { await listen() } } label: {
-                            Label(listening ? "Préparation…" : "Écouter 10 s corrigées", systemImage: "ear")
+                            Label(L(listening ? "Préparation…" : "Écouter 10 s corrigées"), systemImage: "ear")
                         }
                         .disabled(listening || audio.isIdentity)
                         Button { pm.stopListening() } label: { Image(systemName: "stop.fill") }
@@ -332,7 +332,7 @@ struct RetouchePanel: View {
 
     private func autoThis() async {
         guard let seg else { return }
-        autoBusy = "Analyse de la séquence…"
+        autoBusy = L("Analyse de la séquence…")
         let r = await AutoFix.analyze(url: tape.mediaURL, seg: seg, sync: tape.audioSync)
         autoBusy = nil
         set(r.image)
@@ -345,7 +345,7 @@ struct RetouchePanel: View {
         var m: [UUID: (ImageFix, AudioFix)] = [:]
         var touched = 0
         for (i, s) in segs.enumerated() {
-            autoBusy = "Analyse de la séquence \(i + 1) sur \(segs.count)…"
+            autoBusy = LF("Analyse de la séquence %d sur %d…", i + 1, segs.count)
             let r = await AutoFix.analyze(url: tape.mediaURL, seg: s, sync: tape.audioSync)
             m[s.id] = (r.image, r.audio)
             if !r.image.isIdentity || !r.audio.isIdentity { touched += 1 }
@@ -353,7 +353,7 @@ struct RetouchePanel: View {
         }
         autoBusy = nil
         tape.setFixes(m)
-        autoReport.insert("\(touched) séquence(s) corrigée(s) sur \(segs.count), chacune selon ses défauts.", at: 0)
+        autoReport.insert(LF("%d séquence(s) corrigée(s) sur %d, chacune selon ses défauts.", touched, segs.count), at: 0)
     }
 
     private func applyToAll() {
@@ -370,16 +370,16 @@ struct RetouchePanel: View {
     private func slider(_ title: String, _ kp: WritableKeyPath<ImageFix, Double>, _ range: ClosedRange<Double>,
                         format: String = "%.2f", scale: Double = 1) -> some View {
         HStack {
-            Text(title).frame(width: 150, alignment: .leading)
+            Text(L(title)).frame(width: 150, alignment: .leading)
             Slider(value: Binding(get: { image[keyPath: kp] }, set: { var f = image; f[keyPath: kp] = $0; set(f) }), in: range)
-            Text(String(format: format, image[keyPath: kp] * scale)).monospacedDigit().font(.caption)
+            Text(String(format: format, locale: appLocale, image[keyPath: kp] * scale)).monospacedDigit().font(.caption)
                 .foregroundStyle(.secondary).frame(width: 50, alignment: .trailing)
         }
     }
 
     private func section<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
+            Text(L(title)).font(.headline)
             c()
         }
         .padding(12)

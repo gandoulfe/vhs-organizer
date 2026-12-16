@@ -20,7 +20,7 @@ struct SegmentInspector: View {
             // En-tête toujours visible : état et décision.
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(seg.isRejected ? "Passage refusé" : (seg.accepted ? "Séquence validée" : "Séquence à décider"))
+                    Text(L(seg.isRejected ? "Passage refusé" : (seg.accepted ? "Séquence validée" : "Séquence à décider")))
                         .font(.headline)
                     Spacer()
                     if seg.isRejected {
@@ -36,7 +36,7 @@ struct SegmentInspector: View {
                             .buttonStyle(.borderedProminent)
                             .help("Remettre ce passage parmi les séquences")
                     } else {
-                        Button { commit(accept: true) } label: { Label(seg.accepted ? "Validée" : "Valider (V)", systemImage: "checkmark") }
+                        Button { commit(accept: true) } label: { Label(L(seg.accepted ? "Validée" : "Valider (V)"), systemImage: "checkmark") }
                             .tint(.green).buttonStyle(.borderedProminent).disabled(!dateValid || seg.accepted)
                         Button(role: .destructive) { tape.setRejected(seg.id, true) } label: { Label("Refuser (R)", systemImage: "xmark") }
                             .help("Ce passage reste visible en gris mais ne sera pas exporté")
@@ -45,7 +45,7 @@ struct SegmentInspector: View {
                     Button { pm.preview(seg) } label: { Image(systemName: "play.fill") }
                         .help("Prévisualiser la séquence")
                 }
-                Text(seg.reason).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+                Text(Disp.reason(seg.reason)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
             .padding(14)
             Divider()
@@ -66,7 +66,7 @@ struct SegmentInspector: View {
                         .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color.secondary.opacity(0.3)))
 
                     Divider()
-                    Text("\(Timecode.formatFrames(seg.start, fps: pm.fps)) → \(Timecode.formatFrames(seg.end, fps: pm.fps))  ·  durée \(Timecode.format(seg.duration))")
+                    Text(Timecode.formatFrames(seg.start, fps: pm.fps) + " → " + Timecode.formatFrames(seg.end, fps: pm.fps) + "  ·  " + LF("durée %@", Timecode.format(seg.duration)))
                         .font(.callout.monospacedDigit())
 
                     Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 8) {
@@ -105,7 +105,7 @@ struct SegmentInspector: View {
 
     private func load() {
         editingID = seg.id
-        title = seg.title
+        title = Disp.title(seg.title)
         details = seg.details
         date = seg.date ?? ""
     }
@@ -115,7 +115,8 @@ struct SegmentInspector: View {
         guard dateValid, let id = editingID, id == seg.id,
               var s = tape.analysis?.segments.first(where: { $0.id == id }) else { return }
         let t = title.trimmingCharacters(in: .whitespaces)
-        if !t.isEmpty { s.title = t }
+        // Un titre automatique affiché traduit et non modifié reste enregistré tel quel.
+        if !t.isEmpty, t != Disp.title(s.title) { s.title = t }
         s.details = details
         s.date = date.isEmpty ? nil : date
         if accept { s.accepted = true }
@@ -150,15 +151,15 @@ struct ExportSheet: View {
 
     /// Sans FFmpeg, l'export passe par AVFoundation : on dit clairement ce qui ne suivra pas.
     private var sansFFmpeg: some View {
-        let lost = [retouched > 0 ? "la retouche de \(retouched) séquence(s)" : nil,
-                    tape.audioSync.isIdentity ? nil : "le recalage du son",
-                    "le titre, la description et la cassette d'origine dans le fichier"].compactMap { $0 }
+        let lost = [retouched > 0 ? LF("la retouche de %d séquence(s)", retouched) : nil,
+                    tape.audioSync.isIdentity ? nil : L("le recalage du son"),
+                    L("le titre, la description et la cassette d'origine dans le fichier")].compactMap { $0 }
         return VStack(alignment: .leading, spacing: 6) {
             Label("FFmpeg n'est pas installé", systemImage: "exclamationmark.triangle.fill")
                 .font(.callout.weight(.semibold)).foregroundStyle(.orange)
-            Text("L'export fonctionne, mais sans : " + lost.joined(separator: ", ") + ". La date du fichier, elle, est bien réglée.")
+            Text(LF("L'export fonctionne, mais sans : %@. La date du fichier, elle, est bien réglée.", lost.joined(separator: ", ")))
                 .font(.caption).fixedSize(horizontal: false, vertical: true)
-            Link("Comment installer FFmpeg →", destination: URL(string: "https://gandoulfe.github.io/vhs-organizer/#installer")!)
+            Link("Comment installer FFmpeg →", destination: siteURL("#installer"))
                 .font(.caption.weight(.semibold))
         }
         .padding(10)
@@ -174,26 +175,26 @@ struct ExportSheet: View {
                 Text("Exporter les séquences").font(.title2.bold())
             }
             Picker("", selection: $onlySelection) {
-                Text("Toutes les séquences validées (\(tape.analysis?.segments.filter(\.accepted).count ?? 0))").tag(false)
-                Text("Seulement la sélection (\(selection.count))").tag(true)
+                Text(LF("Toutes les séquences validées (%d)", tape.analysis?.segments.filter(\.accepted).count ?? 0)).tag(false)
+                Text(LF("Seulement la sélection (%d)", selection.count)).tag(true)
             }
             .pickerStyle(.radioGroup).labelsHidden()
 
             HStack {
-                Text(folderPath.isEmpty ? "Aucun dossier choisi" : folderPath).lineLimit(1).truncationMode(.middle)
+                Text(folderPath.isEmpty ? L("Aucun dossier choisi") : folderPath).lineLimit(1).truncationMode(.middle)
                     .foregroundStyle(folderPath.isEmpty ? .secondary : .primary)
                 Spacer()
                 Button("Choisir le dossier…", action: chooseFolder)
             }
             if Exporter.ffmpegURL != nil, retouched > 0 {
-                Label("\(retouched) séquence(s) retouchée(s) : leur retouche est appliquée (réencodage si l'image est retouchée)",
+                Label(LF("%d séquence(s) retouchée(s) : leur retouche est appliquée (réencodage si l'image est retouchée)", retouched),
                       systemImage: "wand.and.rays").font(.callout).foregroundStyle(Theme.coral)
             }
             if Exporter.ffmpegURL == nil { sansFFmpeg }
             Toggle("Couper à l'image près (réencodage, plus lent)", isOn: $reencode)
-            Text(reencode
+            Text(L(reencode
                  ? "Réencodage HEVC par la puce du Mac : coupe exacte, qualité quasi identique."
-                 : "Sans réencodage : qualité d'origine intacte, coupe à ±0,5 s près (image clé la plus proche).")
+                 : "Sans réencodage : qualité d'origine intacte, coupe à ±0,5 s près (image clé la plus proche)."))
                 .font(.caption).foregroundStyle(.secondary)
             if Exporter.ffmpegURL != nil {
                 Text("Titre, description, date et cassette d'origine sont écrits dans chaque MP4 (visibles avec ⌘I dans le Finder).")
@@ -212,10 +213,10 @@ struct ExportSheet: View {
 
             HStack {
                 Spacer()
-                Button(running ? "Arrêter" : "Fermer") {
+                Button(L(running ? "Arrêter" : "Fermer")) {
                     if running { task?.cancel() } else { dismiss() }
                 }
-                Button("Exporter \(toExport.count) séquence(s)", action: start)
+                Button(LF("Exporter %d séquence(s)", toExport.count), action: start)
                     .keyboardShortcut(.defaultAction)
                     .disabled(running || folderPath.isEmpty || toExport.isEmpty)
             }
@@ -229,7 +230,7 @@ struct ExportSheet: View {
         p.canChooseDirectories = true
         p.canChooseFiles = false
         p.canCreateDirectories = true
-        p.prompt = "Choisir"
+        p.prompt = L("Choisir")
         if p.runModal() == .OK, let u = p.url { folderPath = u.path }
     }
 
@@ -248,13 +249,13 @@ struct ExportSheet: View {
                                                     audioSync: tape.audioSync) { d, t in
                     Task { @MainActor in done = d; total = t }
                 }
-                message = "Terminé : \(segs.count) séquence(s) dans \(dir.path)"
+                message = LF("Terminé : %d séquence(s) dans %@", segs.count, dir.path)
                 succeeded = true
                 NSWorkspace.shared.activateFileViewerSelecting([dir])
             } catch is CancellationError {
-                message = "Export arrêté."
+                message = L("Export arrêté.")
             } catch {
-                message = "Erreur : \(error.localizedDescription)"
+                message = LF("Erreur : %@", error.localizedDescription)
             }
             running = false
         }

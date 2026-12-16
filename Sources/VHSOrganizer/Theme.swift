@@ -67,7 +67,7 @@ struct BigActionButton: View {
                     .shadow(color: Theme.coral.opacity(0.6), radius: hover ? 30 : 18)
                 VStack(spacing: 6) {
                     Image(systemName: systemImage).font(.system(size: 34, weight: .semibold))
-                    Text(title).font(.headline)
+                    Text(L(title)).font(.headline)
                 }
                 .foregroundStyle(.white)
             }
@@ -111,7 +111,7 @@ struct ProgressRing: View {
                 Text("\(Int(progress * 100)) %").font(.system(size: 30, weight: .bold, design: .rounded)).monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.default, value: Int(progress * 100))
-                if let subtitle { Text(subtitle).font(.caption).foregroundStyle(.secondary) }
+                if let subtitle { Text(L(subtitle)).font(.caption).foregroundStyle(.secondary) }
             }
             .foregroundStyle(.white)
         }
@@ -154,7 +154,7 @@ struct StatusPill: View {
     var body: some View {
         HStack(spacing: 4) {
             if let systemImage { Image(systemName: systemImage) }
-            Text(text)
+            Text(L(text))
         }
         .font(.caption2.weight(.bold))
         .padding(.horizontal, 8).padding(.vertical, 3)

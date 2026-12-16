@@ -139,13 +139,13 @@ struct TapeRow: View {
             HStack(spacing: 6) {
                 if let d = tape.duration { Text(Timecode.format(d)) }
                 Text(ByteCountFormatter.string(fromByteCount: tape.size, countStyle: .file))
-                if let n = tape.analysis?.segments.count { Text("· \(n) séquences") }
+                if let n = tape.analysis?.segments.count { Text(n == 1 ? L("· 1 séquence") : LF("· %d séquences", n)) }
             }
             .font(.caption).foregroundStyle(.secondary)
             switch tape.status {
             case .analyzing:
                 ProgressView(value: tape.progress).controlSize(.small).tint(Theme.coral)
-                Text((tape.preparing ? "Préparation " : "Analyse ") + "\(Int(tape.progress * 100)) %" + (tape.remaining.map { " · \($0)" } ?? ""))
+                Text(LF(tape.preparing ? "Préparation %d %%" : "Analyse %d %%", Int(tape.progress * 100)) + (tape.remaining.map { " · \($0)" } ?? ""))
                     .font(.caption).foregroundStyle(.secondary)
             case .failed(let m):
                 StatusPill(text: "Erreur", color: .red, systemImage: "exclamationmark.triangle.fill").help(m)
@@ -155,7 +155,7 @@ struct TapeRow: View {
                 if ok > 0 && ok == segs.count {
                     StatusPill(text: "Tout validé", color: Theme.mint, systemImage: "checkmark.seal.fill")
                 } else if ok > 0 {
-                    StatusPill(text: "\(ok)/\(segs.count) validées", color: .orange, systemImage: "checklist")
+                    StatusPill(text: LF("%d/%d validées", ok, segs.count), color: .orange, systemImage: "checklist")
                 } else {
                     StatusPill(text: "Analysée", color: Theme.mint, systemImage: "sparkles")
                 }
@@ -182,7 +182,7 @@ struct QueueBar: View {
             } else {
                 let pending = library.tapes.filter { $0.status == .pending }.count
                 Button { library.startQueue() } label: {
-                    Label(pending > 0 ? "Analyser \(pending) cassette(s)" : "Tout est analysé", systemImage: pending > 0 ? "wand.and.stars" : "checkmark")
+                    Label(pending > 0 ? LF("Analyser %d cassette(s)", pending) : L("Tout est analysé"), systemImage: pending > 0 ? "wand.and.stars" : "checkmark")
                         .frame(maxWidth: .infinity).padding(.vertical, 8)
                         .background(pending > 0 ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.white.opacity(0.08)), in: RoundedRectangle(cornerRadius: 12))
                         .foregroundStyle(.white)

@@ -62,7 +62,7 @@ enum Exporter {
             let out = dir.appendingPathComponent(name + ".mp4")
             // Garde-fou : on n'écrit jamais par-dessus la vidéo source.
             guard out.standardizedFileURL.path != url.standardizedFileURL.path else {
-                throw ExportError.failed("le fichier de sortie serait la vidéo source")
+                throw ExportError.failed(L("le fichier de sortie serait la vidéo source"))
             }
             let jpg = dir.appendingPathComponent(name + ".jpg")
             let item = Item(fichier: out.lastPathComponent, miniature: writeJPG ? jpg.lastPathComponent : "", titre: seg.title,
@@ -177,7 +177,7 @@ enum Exporter {
     private static func exportAV(src: URL, seg: Segment, out: URL, reencode: Bool) async throws {
         let asset = AVURLAsset(url: src)
         let preset = reencode ? AVAssetExportPresetHEVCHighestQuality : AVAssetExportPresetPassthrough
-        guard let s = AVAssetExportSession(asset: asset, presetName: preset) else { throw ExportError.failed("export impossible") }
+        guard let s = AVAssetExportSession(asset: asset, presetName: preset) else { throw ExportError.failed(L("export impossible")) }
         s.outputURL = out
         s.outputFileType = .mp4
         s.timeRange = CMTimeRange(start: CMTime(seconds: seg.start, preferredTimescale: 600),
@@ -188,7 +188,7 @@ enum Exporter {
         s.metadata = [title]
         try? FileManager.default.removeItem(at: out)
         await s.export()
-        if s.status != .completed { throw ExportError.failed(s.error?.localizedDescription ?? "échec de l'export") }
+        if s.status != .completed { throw ExportError.failed(s.error?.localizedDescription ?? L("échec de l'export")) }
     }
 
     static func writeThumbnail(src: URL, at t: Double, to out: URL) async throws {

@@ -37,7 +37,7 @@ enum WorkingCopy {
     /// Fabrique la copie (dans un fichier temporaire renommé à la fin : jamais de copie à moitié faite).
     static func make(from src: URL, to dst: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
         guard let ff = Exporter.ffmpegURL else {
-            throw Exporter.ExportError.failed("Ce format demande FFmpeg, qui n'est pas installé sur ce Mac.")
+            throw Exporter.ExportError.failed(L("Ce format demande FFmpeg, qui n'est pas installé sur ce Mac."))
         }
         let info = await probe(src)
         let copyVideo = ["h264", "hevc"].contains(info.videoCodec ?? "")
@@ -89,7 +89,7 @@ enum WorkingCopy {
                         c.resume(throwing: CancellationError())
                     } else {
                         let msg = String(data: errData.data, encoding: .utf8) ?? ""
-                        c.resume(throwing: Exporter.ExportError.failed("Lecture du fichier impossible : " + msg.prefix(300)))
+                        c.resume(throwing: Exporter.ExportError.failed(L("Lecture du fichier impossible :") + " " + msg.prefix(300)))
                     }
                 }
                 do { try p.run() } catch { c.resume(throwing: error) }

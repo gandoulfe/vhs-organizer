@@ -60,10 +60,10 @@ enum TapeStatus: Equatable {
 
     var label: String {
         switch self {
-        case .pending: return "À analyser"
-        case .analyzing: return "Analyse…"
-        case .analyzed: return "Analysée"
-        case .failed(let m): return "Erreur : \(m)"
+        case .pending: return L("À analyser")
+        case .analyzing: return L("Analyse…")
+        case .analyzed: return L("Analysée")
+        case .failed(let m): return LF("Erreur : %@", m)
         }
     }
 }
@@ -85,10 +85,26 @@ enum Timecode {
         return String(format: "%d:%02d:%02d:%02d", sec / 3600, (sec % 3600) / 60, sec % 60, frame)
     }
 
+    /// Date affichée dans la langue de l'app (« 11 août 1990 », « August 11, 1990 »…).
     static func frenchDate(_ iso: String?) -> String {
-        guard let iso, let d = isoFormatter.date(from: iso) else { return "Date inconnue" }
+        guard let iso, let d = isoFormatter.date(from: iso) else { return L("Date inconnue") }
         return displayFormatter.string(from: d)
     }
+
+    /// Date écrite en français dans les données enregistrées (raisons des coupures) : toujours en français,
+    /// traduite seulement à l'affichage.
+    static func storedDate(_ iso: String?) -> String {
+        guard let iso, let d = isoFormatter.date(from: iso) else { return "Date inconnue" }
+        return storedFormatter.string(from: d)
+    }
+
+    static let storedFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "fr_FR")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateStyle = .long
+        return f
+    }()
 
     static let isoFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -100,7 +116,7 @@ enum Timecode {
 
     static let displayFormatter: DateFormatter = {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "fr_FR")
+        f.locale = appLocale
         f.timeZone = TimeZone(identifier: "UTC")
         f.dateStyle = .long
         return f

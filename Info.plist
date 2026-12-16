@@ -3,6 +3,9 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key><string>VHSOrganizer</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key>
+    <array><string>fr</string><string>en</string><string>es</string><string>it</string><string>de</string></array>
     <key>CFBundleIdentifier</key><string>local.vhsorganizer</string>
     <key>CFBundleName</key><string>VHS Organizer</string>
     <key>CFBundleDisplayName</key><string>VHS Organizer</string>

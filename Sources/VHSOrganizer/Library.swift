@@ -65,7 +65,7 @@ final class Tape: ObservableObject, Identifiable {
     var remaining: String? {
         guard status == .analyzing, let s = analysisStart, progress > 0.03 else { return nil }
         let left = Date().timeIntervalSince(s) * (1 - progress) / progress
-        return left < 60 ? "moins d'une minute" : "environ \(Int((left / 60).rounded())) min"
+        return left < 60 ? L("moins d'une minute") : LF("environ %d min", Int((left / 60).rounded()))
     }
 
     var name: String { url.deletingPathExtension().lastPathComponent }
@@ -348,7 +348,7 @@ final class Library: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowedContentTypes = [.movie, .mpeg4Movie, .quickTimeMovie]
-        panel.message = "Choisissez des vidéos ou un dossier entier"
+        panel.message = L("Choisissez des vidéos ou un dossier entier")
         if panel.runModal() == .OK { add(urls: panel.urls) }
     }
 
@@ -420,7 +420,7 @@ final class Library: ObservableObject {
     var queueLabel: String {
         let active = tapes.filter { $0.status != .analyzed }.count
         let done = tapes.filter { $0.status == .analyzed }.count
-        return "\(done) analysée(s) sur \(tapes.count) · \(active) restante(s)"
+        return LF("%d analysée(s) sur %d · %d restante(s)", done, tapes.count, active)
     }
 
     var globalProgress: Double {

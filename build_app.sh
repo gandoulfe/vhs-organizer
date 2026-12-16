@@ -20,5 +20,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp build/VHSOrganizer "$APP/Contents/MacOS/"
 cp Info.plist "$APP/Contents/"
 cp Icon/AppIcon.icns "$APP/Contents/Resources/"
+# Traductions : fr (source), en (aussi langue de repli), es, it, de.
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 codesign --force -s - "$APP"
 echo "OK : $APP"
