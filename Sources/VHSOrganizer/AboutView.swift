@@ -52,15 +52,19 @@ struct AboutView: View {
     private var notice: some View {
         VStack(alignment: .leading, spacing: 16) {
             Etape(n: 1, titre: "Ajouter des cassettes", icone: "plus.circle.fill",
-                  texte: "Glissez des vidéos (MP4, MOV) ou un dossier entier dans la fenêtre, ou cliquez sur « + ». Pour les vidéos du NAS, ouvrez d'abord le partage dans le Finder.")
+                  texte: "Glissez des vidéos ou un dossier entier dans la fenêtre, ou cliquez sur « + » (⌘O). MP4, MOV et M4V s'ouvrent directement ; AVI, MPG, MKV, VOB… sont d'abord convertis en une copie de travail (FFmpeg nécessaire). Pour les vidéos du NAS, ouvrez d'abord le partage dans le Finder.")
             Etape(n: 2, titre: "Analyser", icone: "wand.and.stars",
                   texte: "Cliquez sur « Analyser » (environ 2 minutes pour 2 heures de vidéo). « Analyser N cassette(s) » en bas à gauche les traite toutes à la suite ; la pause est possible à tout moment. Une cassette déjà analysée n'est jamais relue.")
             Etape(n: 3, titre: "Lire la proposition", icone: "rectangle.split.3x1.fill",
                   texte: "Chaque bloc coloré de la frise est une séquence ; les traits fins au-dessus sont les changements de plan. L'étiquette indique la fiabilité de la découpe : « sûre » (la date incrustée change), « probable », « à vérifier ». La raison est affichée en haut de l'éditeur.")
-            Etape(n: 4, titre: "Corriger", icone: "scissors",
-                  texte: "Sélectionnez une séquence, placez la tête de lecture (au besoin image par image), puis : début ici, fin ici, couper, fusionner. Donnez un titre, une description, vérifiez la date. Validez ce que vous gardez, refusez le reste (un refus se rétablit à tout moment).")
-            Etape(n: 5, titre: "Exporter", icone: "square.and.arrow.up.fill",
-                  texte: "Bouton « Exporter » en haut à droite : toutes les séquences validées, ou seulement la sélection. Par défaut, sans réencodage (qualité d'origine, coupe à ±0,5 s). Titre, description, date et cassette d'origine sont écrits dans chaque MP4.")
+            Etape(n: 4, titre: "Corriger la découpe", icone: "scissors",
+                  texte: "Sélectionnez une séquence, placez la tête de lecture (au besoin image par image), puis : début ici, fin ici, couper, fusionner. Donnez un titre, une description, vérifiez la date. Validez ce que vous gardez, refusez le reste (un refus se rétablit à tout moment). « Réanalyser cette partie plus finement » cherche d'autres coupures dans une séquence ; « Recalculer » refait toute la découpe.")
+            Etape(n: 5, titre: "Recaler le son (si besoin)", icone: "waveform",
+                  texte: "Si le son est en avance ou en retard, repérez un bruit net (mains qui claquent, porte, objet posé) et calez-le sur l'image : faites glisser la vague sous le lecteur, ou utilisez ‹‹ ‹ › ›› (10 images ou 1 image). Chaque réglage pose un repère à cet endroit ; ✓ pose un repère « bien calé » sans rien changer. Si le décalage grandit au fil de la cassette, posez plusieurs repères (début, milieu, fin) : l'app ajuste le son entre eux. Le menu des repères permet d'y aller ou de les supprimer.")
+            Etape(n: 6, titre: "Retoucher l'image et le son", icone: "wand.and.rays",
+                  texte: "Bouton « Retouche » : réglages en direct pour la séquence sélectionnée (bruit, netteté, luminosité, contraste, couleurs, dominantes, recalage des couleurs qui bavent, bande de parasites du bas). « Avant / après » montre un rideau de comparaison. « Auto » analyse la séquence et propose des réglages ; « Auto pour toutes » le fait pour chaque séquence. « Appliquer à toutes les séquences » copie le réglage partout. Côté son : souffle, ronflement 50 Hz, craquements, volume égalisé, avec « Écouter 10 s corrigées ». Une baguette ✨ dans la liste signale une séquence retouchée.")
+            Etape(n: 7, titre: "Exporter", icone: "square.and.arrow.up.fill",
+                  texte: "Bouton « Exporter » en haut à droite : toutes les séquences validées, ou seulement la sélection. Par défaut, sans réencodage (qualité d'origine, coupe à ±0,5 s) ; cochez « Couper à l'image près » pour une coupe exacte. Une séquence dont l'image est retouchée est réencodée. Titre, description, date et cassette d'origine sont écrits dans chaque MP4 ; une miniature JPG et une fiche JSON peuvent être ajoutées.")
 
             Divider().padding(.vertical, 4)
             Text("Raccourcis clavier").font(.headline)
@@ -72,17 +76,22 @@ struct AboutView: View {
                 raccourci("C", "couper la séquence à la tête de lecture")
                 raccourci("M", "fusionner avec la séquence suivante")
                 raccourci("V  ·  R", "valider  ·  refuser ou rétablir")
-                raccourci("⌘Z  ·  ⇧⌘Z", "annuler  ·  rétablir")
+                raccourci("⌘Z  ·  ⇧⌘Z", "annuler  ·  rétablir (découpe, retouche « pour toutes », recalcul)")
+                raccourci("⌘O", "ajouter des vidéos")
+                raccourci("⌘?", "ouvrir cette notice")
             }
             Text("Les raccourcis sont inactifs pendant la saisie d'un titre ou d'une description.")
                 .font(.caption).foregroundStyle(.secondary)
 
             Divider().padding(.vertical, 4)
             Text("Bon à savoir").font(.headline)
+            Puce("Tout est enregistré automatiquement, à chaque modification : découpe, titres, repères de son, retouches. Rien à sauvegarder.")
             Puce("Les vidéos d'origine ne sont jamais modifiées : l'app ne fait que les lire.")
-            Puce("Les exports vont dans un sous-dossier au nom de la cassette, dans le dossier que vous choisissez.")
+            Puce("Les exports vont dans un sous-dossier au nom de la cassette, dans le dossier que vous choisissez. La date du fichier est réglée sur celle de la séquence, pour que la galerie photo la range au bon jour.")
             Puce("Une date n'est jamais inventée : sans date lisible à l'écran, la séquence est « Date inconnue ».")
-            Puce("Les analyses sont conservées sur ce Mac, dans Bibliothèque › Application Support › VHS Organizer.")
+            Puce("FFmpeg (facultatif, à installer à part) permet d'ouvrir les AVI, MPG, MKV… et d'appliquer à l'export la retouche, le son recalé et les infos du fichier. Sans lui, l'export fonctionne mais sans ces ajouts ; la fenêtre d'export le signale.")
+            Puce("Clic droit sur une cassette : analyser de nouveau, afficher dans le Finder, retirer de la liste. Retirer une cassette efface aussi sa copie de travail éventuelle ; la vidéo d'origine reste intacte.")
+            Puce("Les analyses sont conservées sur ce Mac, dans Bibliothèque › Application Support › VHS Organizer ; les copies de travail dans Bibliothèque › Caches › VHS Organizer (nettoyées automatiquement).")
         }
     }
 
