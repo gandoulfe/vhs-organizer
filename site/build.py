@@ -49,6 +49,7 @@ def head_seo(lang, page, title, desc, body_for_faq=None):
 <meta name="author" content="David Nazar">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#140f33">
+<meta name="google-site-verification" content="REPkqra78Onfc9BQPxO3hX6n6xGjOYjyO0gId1cbzaA">
 <link rel="canonical" href="{url(lang, page)}">
 {alt}
 <link rel="icon" href="{prefix(lang)}icon.png">
