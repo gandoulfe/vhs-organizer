@@ -145,6 +145,28 @@ struct ExportSheet: View {
         return onlySelection ? segs.filter { selection.contains($0.id) && !$0.isRejected } : segs.filter { $0.accepted && !$0.isRejected }
     }
 
+    /// Séquences gardées qui portent une retouche (image ou son).
+    private var retouched: Int { (tape.analysis?.segments ?? []).filter { $0.hasFix && !$0.isRejected }.count }
+
+    /// Sans FFmpeg, l'export passe par AVFoundation : on dit clairement ce qui ne suivra pas.
+    private var sansFFmpeg: some View {
+        let lost = [retouched > 0 ? "la retouche de \(retouched) séquence(s)" : nil,
+                    tape.audioSync.isIdentity ? nil : "le recalage du son",
+                    "le titre, la description et la cassette d'origine dans le fichier"].compactMap { $0 }
+        return VStack(alignment: .leading, spacing: 6) {
+            Label("FFmpeg n'est pas installé", systemImage: "exclamationmark.triangle.fill")
+                .font(.callout.weight(.semibold)).foregroundStyle(.orange)
+            Text("L'export fonctionne, mais sans : " + lost.joined(separator: ", ") + ". La date du fichier, elle, est bien réglée.")
+                .font(.caption).fixedSize(horizontal: false, vertical: true)
+            Link("Comment installer FFmpeg →", destination: URL(string: "https://gandoulfe.github.io/vhs-organizer/#installer")!)
+                .font(.caption.weight(.semibold))
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.orange.opacity(0.4)))
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
@@ -163,21 +185,20 @@ struct ExportSheet: View {
                 Spacer()
                 Button("Choisir le dossier…", action: chooseFolder)
             }
-            if let n = Optional((tape.analysis?.segments ?? []).filter { $0.hasFix && !$0.isRejected }.count), n > 0 {
-                Label("\(n) séquence(s) retouchée(s) : leur retouche est appliquée (réencodage si l'image est retouchée)",
+            if Exporter.ffmpegURL != nil, retouched > 0 {
+                Label("\(retouched) séquence(s) retouchée(s) : leur retouche est appliquée (réencodage si l'image est retouchée)",
                       systemImage: "wand.and.rays").font(.callout).foregroundStyle(Theme.coral)
             }
+            if Exporter.ffmpegURL == nil { sansFFmpeg }
             Toggle("Couper à l'image près (réencodage, plus lent)", isOn: $reencode)
             Text(reencode
                  ? "Réencodage HEVC par la puce du Mac : coupe exacte, qualité quasi identique."
                  : "Sans réencodage : qualité d'origine intacte, coupe à ±0,5 s près (image clé la plus proche).")
                 .font(.caption).foregroundStyle(.secondary)
-            if Exporter.ffmpegURL == nil {
-                Text("ffmpeg introuvable : export par AVFoundation (la date ne sera pas écrite dans le fichier).")
-                    .font(.caption).foregroundStyle(.orange)
+            if Exporter.ffmpegURL != nil {
+                Text("Titre, description, date et cassette d'origine sont écrits dans chaque MP4 (visibles avec ⌘I dans le Finder).")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Text("Titre, description, date et cassette d'origine sont écrits dans chaque MP4 (visibles avec ⌘I dans le Finder).")
-                .font(.caption).foregroundStyle(.secondary)
             Toggle("Ajouter une miniature JPG à côté de chaque vidéo", isOn: $writeJPG)
             Toggle("Ajouter une fiche JSON (titre, description, origine) à côté de chaque vidéo", isOn: $writeJSON)
 
