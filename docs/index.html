@@ -194,6 +194,47 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
   .btn.big{font-size:17px;padding:16px 22px}.grid,.steps,.stats,.install{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="vhs-style">
+/* ===== Mode VHS secret (Konami : ↑↑↓↓←→←→BA, ou 5 tapes sur le logo) ===== */
+#vhs-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;display:none}
+html.vhs #vhs-layer{display:block}
+html.vhs body{background:#0b0a08!important}
+html.vhs .blobs{filter:saturate(.3) sepia(.6) brightness(.6)}
+html.vhs body>*:not(#vhs-layer):not(#vhs-flash){filter:saturate(.65) sepia(.28) contrast(1.15) brightness(1.04) blur(.35px);animation:vhs-jitter 4s steps(1) infinite}
+html.vhs h1,html.vhs h2,html.vhs h3,html.vhs .btn,html.vhs nav b{font-family:"Courier New",ui-monospace,monospace!important;letter-spacing:.02em!important;
+  text-shadow:2px 0 rgba(255,0,60,.55),-2px 0 rgba(0,220,255,.45)!important}
+html.vhs h1 em{animation:none;background:none;color:#ffe46b;-webkit-text-fill-color:#ffe46b;text-shadow:3px 0 rgba(255,0,60,.6),-3px 0 rgba(0,220,255,.5)}
+@keyframes vhs-jitter{0%,100%{transform:none}31%{transform:translateX(1px)}32%{transform:translateX(-2px) skewX(.6deg)}33%{transform:none}71%{transform:translateY(1px)}72%{transform:none}}
+#vhs-noise{position:absolute;inset:0;width:100%;height:100%;opacity:.11;image-rendering:pixelated;mix-blend-mode:screen}
+#vhs-lines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+#vhs-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);border-radius:28px/22px;box-shadow:inset 0 0 120px rgba(0,0,0,.9)}
+#vhs-track{position:absolute;left:0;right:0;height:46px;top:-60px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.14) 40%,rgba(255,255,255,.28) 50%,rgba(255,255,255,.1) 60%,transparent);
+  filter:blur(1px);animation:vhs-track 7s linear infinite}
+@keyframes vhs-track{0%{top:-60px}55%{top:105%}100%{top:105%}}
+.vhs-osd{position:absolute;font-family:"Courier New",ui-monospace,monospace;font-weight:700;color:#fff;font-size:26px;letter-spacing:.06em;
+  text-shadow:0 0 6px rgba(255,255,255,.6),2px 0 rgba(255,0,60,.5),-2px 0 rgba(0,220,255,.4)}
+#vhs-play{top:28px;left:34px}
+#vhs-rec{top:28px;right:34px;color:#ff3b3b;animation:vhs-blink 1s steps(1) infinite}
+@keyframes vhs-blink{50%{opacity:0}}
+#vhs-stamp{bottom:30px;right:40px;text-align:right;font-size:28px;line-height:1.15}
+#vhs-sp{bottom:30px;left:34px;font-size:20px;opacity:.85}
+#vhs-eject{position:fixed;z-index:10000;bottom:84px;left:34px;pointer-events:auto;display:none;cursor:pointer;
+  font:700 16px "Courier New",monospace;color:#fff;background:rgba(0,0,0,.55);border:2px solid #fff;padding:8px 16px;letter-spacing:.08em}
+html.vhs #vhs-eject{display:block}
+#vhs-eject:hover{background:#fff;color:#000}
+#vhs-flash{position:fixed;inset:0;z-index:10001;pointer-events:none;background:#000;display:none}
+#vhs-flash i{position:absolute;left:50%;top:50%;width:100%;height:3px;background:#fff;box-shadow:0 0 30px 8px #fff;transform:translate(-50%,-50%) scaleX(0)}
+#vhs-flash.on{display:block;animation:vhs-fade .9s ease-out .55s forwards}
+#vhs-flash.on i{animation:vhs-line .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes vhs-line{0%{transform:translate(-50%,-50%) scaleX(0)}45%{transform:translate(-50%,-50%) scaleX(1);height:3px}100%{transform:translate(-50%,-50%) scaleX(1);height:100vh;opacity:.0}}
+@keyframes vhs-fade{to{opacity:0}}
+#vhs-flash.off{display:block;background:transparent;animation:none}
+#vhs-flash.off i{animation:vhs-shut .5s ease-in forwards;transform:translate(-50%,-50%);height:100vh;opacity:1;background:rgba(255,255,255,.9)}
+@keyframes vhs-shut{40%{height:3px;transform:translate(-50%,-50%) scaleX(1)}100%{height:3px;transform:translate(-50%,-50%) scaleX(0)}}
+.konami-hint{opacity:.35;font-size:12px;margin-top:10px;letter-spacing:.2em}
+@media (max-width:600px){.vhs-osd{font-size:18px}#vhs-stamp{font-size:19px;right:20px;bottom:20px}#vhs-play{left:20px;top:76px}#vhs-rec{right:20px;top:76px}#vhs-sp{display:none}#vhs-eject{left:20px;bottom:24px}}
+@media (prefers-reduced-motion:reduce){html.vhs body>*{animation:none!important}#vhs-track{display:none}}
+</style>
 </head>
 <body>
 <div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
@@ -412,7 +453,7 @@ cd vhs-organizer
 </section>
 
 <footer>
-  <div class="wrap">VHS Organizer · licence MIT · FFmpeg n'est pas inclus et reste la propriété de ses auteurs.<br>Apple, Mac et macOS sont des marques d'Apple Inc.<br><a href="mentions.html">Mentions légales & à propos</a> · <a href="#contact">Contact</a> · <a href="https://github.com/gandoulfe/vhs-organizer">Code source</a></div>
+  <div class="wrap">VHS Organizer · licence MIT · FFmpeg n'est pas inclus et reste la propriété de ses auteurs.<br>Apple, Mac et macOS sont des marques d'Apple Inc.<br><a href="mentions.html">Mentions légales & à propos</a> · <a href="#contact">Contact</a> · <a href="https://github.com/gandoulfe/vhs-organizer">Code source</a><div class="konami-hint" title="Les vieux codes marchent encore…">▲ ▲ ▼ ▼ ◀ ▶ ◀ ▶ B A</div></div>
 </footer>
 
 <script>
@@ -447,6 +488,87 @@ document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove'
   c.style.setProperty('--x', (e.clientX - r.left) + 'px');
   c.style.setProperty('--y', (e.clientY - r.top) + 'px');
 }));
+</script>
+
+<div id="vhs-layer" aria-hidden="true">
+  <canvas id="vhs-noise" width="160" height="100"></canvas>
+  <div id="vhs-lines"></div><div id="vhs-track"></div><div id="vhs-vignette"></div>
+  <div class="vhs-osd" id="vhs-play">▶ PLAY</div>
+  <div class="vhs-osd" id="vhs-rec">● REC</div>
+  <div class="vhs-osd" id="vhs-sp">SP&nbsp; CH 03</div>
+  <div class="vhs-osd" id="vhs-stamp"></div>
+</div>
+<button id="vhs-eject" type="button">⏏ EJECT</button>
+<div id="vhs-flash"><i></i></div>
+<script>
+// ===== Mode VHS secret =====
+(() => {
+  const seq = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let pos = 0, on = false, raf = 0, clock = 0, ctx;
+  const root = document.documentElement, flash = document.getElementById('vhs-flash');
+  const stamp = document.getElementById('vhs-stamp'), cv = document.getElementById('vhs-noise'), g = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Petits sons de magnétoscope, fabriqués à la volée (aucun fichier).
+  function sound(kind) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = ctx.currentTime, out = ctx.createGain(); out.connect(ctx.destination);
+      const noise = d => { const b = ctx.createBuffer(1, ctx.sampleRate * d, ctx.sampleRate), c = b.getChannelData(0);
+        for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
+      // « clac » mécanique
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(kind === 'in' ? 140 : 220, t);
+      o.frequency.exponentialRampToValueAtTime(40, t + .12);
+      const og = ctx.createGain(); og.gain.setValueAtTime(.25, t); og.gain.exponentialRampToValueAtTime(.001, t + .15);
+      o.connect(og).connect(out); o.start(t); o.stop(t + .16);
+      const c2 = noise(.05), cg = ctx.createGain(); cg.gain.setValueAtTime(.3, t + .18); cg.gain.exponentialRampToValueAtTime(.001, t + .23);
+      c2.connect(cg).connect(out); c2.start(t + .18);
+      if (kind === 'in') { // souffle de la bande qui démarre
+        const h = noise(2.6), f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3000;
+        const hg = ctx.createGain(); hg.gain.setValueAtTime(0, t + .3); hg.gain.linearRampToValueAtTime(.06, t + .6); hg.gain.linearRampToValueAtTime(0, t + 2.8);
+        h.connect(f).connect(hg).connect(out); h.start(t + .3);
+      }
+    } catch (e) {}
+  }
+  function tick() {
+    if (!still) { const im = g.createImageData(160, 100);
+      for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; }
+      g.putImageData(im, 0, 0); }
+    raf = requestAnimationFrame(tick);
+  }
+  // Horodatage façon caméscope : l'heure qui défile, un jour d'été 1990.
+  function updateStamp() {
+    clock++; const sec = (14 * 3600 + 32 * 60 + clock) % 86400;
+    const hh = String(Math.floor(sec / 3600)).padStart(2, ' '), mm = String(Math.floor(sec / 60) % 60).padStart(2, '0'), ss = String(sec % 60).padStart(2, '0');
+    stamp.innerHTML = `${hh}:${mm}:${ss}<br>11/ 8/90`;
+  }
+  function insert() {
+    if (on) return; on = true; sound('in');
+    flash.className = ''; void flash.offsetWidth; flash.className = 'on';
+    root.classList.add('vhs'); updateStamp(); clock = 0;
+    stamp._t = setInterval(updateStamp, 1000); tick();
+    setTimeout(() => flash.className = '', 1500);
+  }
+  function eject() {
+    if (!on) return; on = false; sound('out');
+    flash.className = 'off';
+    setTimeout(() => { root.classList.remove('vhs'); cancelAnimationFrame(raf); clearInterval(stamp._t); flash.className = ''; }, 480);
+  }
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') return eject();
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    pos = k === seq[pos] ? pos + 1 : (k === seq[0] ? 1 : 0);
+    if (pos === seq.length) { pos = 0; on ? eject() : insert(); }
+  });
+  document.getElementById('vhs-eject').addEventListener('click', eject);
+  // Sur mobile : 5 tapes rapides sur le logo.
+  let taps = 0, last = 0;
+  document.querySelector('nav img').addEventListener('click', () => {
+    const n = Date.now(); taps = n - last < 600 ? taps + 1 : 1; last = n;
+    if (taps >= 5) { taps = 0; on ? eject() : insert(); }
+  });
+  console.log('%c▶ PLAY  ↑ ↑ ↓ ↓ ← → ← → B A', 'font:bold 14px monospace;color:#ffe46b;background:#000;padding:4px 8px');
+})();
 </script>
 </body>
 </html>
