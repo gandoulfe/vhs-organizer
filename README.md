@@ -22,19 +22,15 @@ Une cassette de famille numérisée, c'est souvent 2 heures d'un seul fichier : 
 - **Formats** : MP4, MOV, M4V, et AVI / MPG / MKV… (copie de travail automatique).
 - **100 % local** : aucune donnée envoyée, aucun compte. La vidéo d'origine n'est jamais modifiée.
 
-## Installation
+## Installation (sans Terminal)
 
 Configuration : Mac à puce Apple (M1 ou plus récent), macOS 14 Sonoma ou plus récent.
 
-1. Téléchargez `VHS-Organizer.zip` dans les [versions](../../releases/latest) et décompressez-le.
+1. **[Télécharger VHS Organizer](https://github.com/gandoulfe/vhs-organizer/releases/latest/download/VHS-Organizer.zip)** puis double-cliquez sur le fichier `.zip`.
 2. Glissez **VHS Organizer** dans le dossier Applications.
-3. Premier lancement : clic droit sur l'app → **Ouvrir** (l'app n'est pas signée par un compte développeur Apple).
+3. Premier lancement : macOS bloque l'app (elle n'est pas vendue sur l'App Store). Ouvrez **Réglages Système → Confidentialité et sécurité**, puis cliquez **Ouvrir quand même**.
 
-FFmpeg est recommandé (export à l'image près, AVI, retouche à l'export) :
-
-```bash
-brew install ffmpeg
-```
+Facultatif : FFmpeg ajoute l'ouverture des AVI / MPG / MKV, la coupe à l'image près, et applique à l'export la retouche, le son recalé et les infos du fichier (`brew install ffmpeg`). L'app fonctionne sans.
 
 ## Compiler depuis le code
 

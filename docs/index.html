@@ -155,12 +155,20 @@ section.wrap{padding:110px 24px 0}
 .box ol{padding-left:20px;color:var(--muted)}.box li{margin:6px 0}
 code,pre{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 pre{background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px;padding:14px 16px;margin:10px 0;overflow-x:auto}
+.easy{text-align:center;padding:50px 40px;border-radius:28px;background:var(--glass);border:1px solid var(--stroke)}
+.btn.big{font-size:20px;padding:18px 34px}.btn.big small{font-weight:500;opacity:.8;font-size:14px;margin-left:6px}
+.easy-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px;text-align:left}
+.es{padding:28px;border-radius:22px;background:rgba(0,0,0,.18);border:1px solid var(--stroke)}
+.es span{font-size:30px;display:block;margin-bottom:14px}.es h3{font-size:18px;margin-bottom:8px}.es p{color:var(--muted);font-size:15px}
+.more{margin-top:40px}.more summary{cursor:pointer;text-align:center;color:var(--muted);font-size:15px;padding:12px;list-style:none}
+.more summary::before{content:"▸ "}.more[open] summary::before{content:"▾ "}.more .install{margin-top:20px}
 footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
 
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:900px){
+  .easy-steps{grid-template-columns:1fr}
   section.wrap{padding-top:70px}
   .hero{grid-template-columns:1fr;padding-top:50px}.cassette-stage{order:-1}
   .app{grid-template-columns:1fr}.side,.inspector{display:none}
@@ -193,7 +201,7 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
     <h1>Vos cassettes VHS, <em>enfin rangées.</em></h1>
     <p class="lead">Deux heures de souvenirs dans un seul fichier ? VHS Organizer repère chaque événement, lit la date incrustée par le caméscope, recale le son, ravive l'image — et exporte de jolies vidéos datées, prêtes pour votre galerie.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/gandoulfe/vhs-organizer/releases/latest">⬇&nbsp; Télécharger pour Mac</a>
+      <a class="btn primary" href="https://github.com/gandoulfe/vhs-organizer/releases/latest/download/VHS-Organizer.zip">⬇&nbsp; Télécharger pour Mac</a>
       <a class="btn ghost" href="#apercu">Voir l'app</a>
     </div>
     <p class="meta">Mac à puce Apple · macOS 14 ou plus récent · 100 % local</p>
@@ -332,29 +340,34 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
 </section>
 
 <section id="installer" class="wrap">
-  <div class="section-title reveal"><h2>Installer</h2><p>Mac à puce Apple (M1 ou plus récent), macOS 14 Sonoma ou plus récent.</p></div>
-  <div class="install reveal">
-    <div class="box">
-      <h3>Télécharger l'app</h3>
-      <ol>
-        <li>Téléchargez <b>VHS-Organizer.zip</b> et décompressez-le.</li>
-        <li>Glissez <b>VHS Organizer</b> dans Applications.</li>
-        <li>Premier lancement : clic droit → <b>Ouvrir</b>.</li>
-        <li>Recommandé : installez FFmpeg avec Homebrew.</li>
-      </ol>
-      <pre>brew install ffmpeg</pre>
-      <a class="btn primary" style="margin-top:8px" href="https://github.com/gandoulfe/vhs-organizer/releases/latest">⬇&nbsp; Télécharger</a>
+  <div class="section-title reveal"><h2>Installer en 1 minute</h2><p>Pas de Terminal, pas de ligne de commande. Mac à puce Apple (M1 ou plus récent), macOS 14 ou plus récent.</p></div>
+  <div class="easy reveal">
+    <a class="btn primary big" href="https://github.com/gandoulfe/vhs-organizer/releases/latest/download/VHS-Organizer.zip">⬇&nbsp; Télécharger VHS Organizer <small>1,4 Mo</small></a>
+    <div class="easy-steps">
+      <div class="es"><span>📦</span><h3>Ouvrez le fichier</h3><p>Double-cliquez sur <b>VHS-Organizer.zip</b> dans vos Téléchargements : l'app apparaît.</p></div>
+      <div class="es"><span>📁</span><h3>Rangez-la</h3><p>Glissez <b>VHS Organizer</b> dans le dossier <b>Applications</b> du Finder.</p></div>
+      <div class="es"><span>🛡️</span><h3>Autorisez-la une fois</h3><p>Au premier lancement, macOS se méfie (l'app n'est pas vendue sur l'App Store). Ouvrez <b>Réglages Système → Confidentialité et sécurité</b>, puis cliquez <b>Ouvrir quand même</b>.</p></div>
     </div>
-    <div class="box">
-      <h3>Compiler depuis le code</h3>
-      <p style="color:var(--muted)">Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.</p>
-      <pre>xcode-select --install
+  </div>
+  <details class="more reveal">
+    <summary>Pour aller plus loin (facultatif, pour les curieux)</summary>
+    <div class="install">
+      <div class="box">
+        <h3>FFmpeg, pour les exports avancés</h3>
+        <p style="color:var(--muted)">L'app fonctionne sans. FFmpeg permet en plus d'ouvrir les AVI, MPG, MKV, de couper à l'image près, et d'appliquer à l'export la retouche, le son recalé et les infos du fichier. Il s'installe avec Homebrew :</p>
+        <pre>brew install ffmpeg</pre>
+      </div>
+      <div class="box">
+        <h3>Compiler depuis le code</h3>
+        <p style="color:var(--muted)">Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.</p>
+        <pre>xcode-select --install
 git clone https://github.com/gandoulfe/vhs-organizer
 cd vhs-organizer
 ./build_app.sh</pre>
-      <a class="btn ghost" href="https://github.com/gandoulfe/vhs-organizer">Voir le code sur GitHub</a>
+        <a class="btn ghost" href="https://github.com/gandoulfe/vhs-organizer">Voir le code sur GitHub</a>
+      </div>
     </div>
-  </div>
+  </details>
 </section>
 
 <footer>
