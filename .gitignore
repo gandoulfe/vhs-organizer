@@ -4,3 +4,4 @@ build/
 .DS_Store
 # Aperçus de test (images de vidéos personnelles) : jamais publiés.
 apercu_*.png
+site/og/*.png

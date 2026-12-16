@@ -8,6 +8,9 @@
 
 ---
 
+> **English** — VHS Organizer is a free, open-source Mac app that splits digitized VHS tapes into separate memories, reads the camcorder date stamp, re-syncs drifting sound, enhances the picture and exports dated MP4s. 100% offline. **[Website & download](https://gandoulfe.github.io/vhs-organizer/en/)** · Also in [Español](https://gandoulfe.github.io/vhs-organizer/es/), [Italiano](https://gandoulfe.github.io/vhs-organizer/it/), [Deutsch](https://gandoulfe.github.io/vhs-organizer/de/).
+
+
 Une cassette de famille numérisée, c'est souvent 2 heures d'un seul fichier : un anniversaire, des vacances, un bout d'émission de télé, une autre fête… VHS Organizer repère les différents événements, vous laisse corriger la découpe, puis exporte chaque événement en vidéo indépendante, nommée et datée.
 
 ## Ce que fait l'app

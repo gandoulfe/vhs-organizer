@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gandoulfe.github.io/vhs-organizer/sitemap.xml
