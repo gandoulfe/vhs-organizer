@@ -1,0 +1,10 @@
+name: 💬 Poser une question ou dire bonjour
+description: Une question sur l'app, un mot gentil, autre chose.
+labels: ["question"]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: Votre message
+    validations:
+      required: true

@@ -1,0 +1,26 @@
+name: 🐞 Signaler un problème
+description: Quelque chose ne marche pas comme prévu.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Merci de prendre le temps d'écrire ! Décrivez simplement ce qui s'est passé, avec vos mots."
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que s'est-il passé ?
+      placeholder: "Ex. : quand j'exporte une séquence, l'app affiche une erreur…"
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Qu'attendiez-vous ?
+  - type: input
+    id: mac
+    attributes:
+      label: Votre Mac et votre version de macOS
+      placeholder: "Ex. : Mac mini M2, macOS 15.2"
+  - type: markdown
+    attributes:
+      value: "Vous pouvez glisser une capture d'écran dans un des champs ci-dessus. Évitez d'y montrer des images de famille : ce ticket est public."

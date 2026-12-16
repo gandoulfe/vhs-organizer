@@ -149,6 +149,29 @@ struct AboutView: View {
             .padding(.vertical, 18)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
             .padding(.top, 10)
+            // Contact.
+            VStack(spacing: 10) {
+                Text("Une question, un souci, une idée ?").font(.headline)
+                Text("Écrivez-moi sur GitHub (compte gratuit). Les messages sont publics : n'y joignez pas d'images de famille.")
+                    .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                HStack(spacing: 10) {
+                    contactLink("Signaler un problème", "ladybug.fill", "https://github.com/gandoulfe/vhs-organizer/issues/new?template=1-probleme.yml")
+                    contactLink("Proposer une idée", "lightbulb.fill", "https://github.com/gandoulfe/vhs-organizer/issues/new?template=2-idee.yml")
+                    contactLink("Poser une question", "bubble.left.fill", "https://github.com/gandoulfe/vhs-organizer/issues/new?template=3-question.yml")
+                }
+                .buttonStyle(.plain).foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 18)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
+        }
+    }
+
+    private func contactLink(_ title: String, _ icon: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Label(title, systemImage: icon).font(.callout)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Capsule().fill(.white.opacity(0.12)))
         }
     }
 
@@ -157,7 +180,7 @@ struct AboutView: View {
     private var mentions: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Éditeur").font(.headline)
-            Text("Logiciel libre et gratuit (licence MIT), publié sur GitHub : github.com/gandoulfe/vhs-organizer. Les dons par PayPal sont facultatifs et ne donnent droit à aucune contrepartie.")
+            Text("Logiciel libre et gratuit (licence MIT), publié sur GitHub : github.com/gandoulfe/vhs-organizer. Contact : par un message sur GitHub. Les dons par PayPal sont facultatifs et ne donnent droit à aucune contrepartie.")
             Text("Données personnelles").font(.headline).padding(.top, 6)
             Puce("Aucune donnée n'est collectée, transmise ou partagée. L'app ne crée aucun compte et ne contient aucun outil de mesure d'audience.")
             Puce("Les vidéos restent là où elles sont. Les analyses (mesures d'images, dates lues, découpage) sont stockées uniquement sur ce Mac et peuvent être supprimées à tout moment.")

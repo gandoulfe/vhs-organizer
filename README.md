@@ -55,6 +55,10 @@ L'app est créée dans `build/VHS Organizer.app`.
 | Lecture | AVFoundation / AVKit ; retouche en direct avec Core Image |
 | Export | FFmpeg (copie sans réencodage, ou HEVC matériel Apple), sinon AVFoundation |
 
+## Contact
+
+Une question, un souci, une idée ? [Écrivez-moi sur GitHub](https://github.com/gandoulfe/vhs-organizer/issues/new/choose) : 🐞 [signaler un problème](https://github.com/gandoulfe/vhs-organizer/issues/new?template=1-probleme.yml) · 💡 [proposer une idée](https://github.com/gandoulfe/vhs-organizer/issues/new?template=2-idee.yml) · 💬 [poser une question](https://github.com/gandoulfe/vhs-organizer/issues/new?template=3-question.yml).
+
 ## Soutenir
 
 L'app est gratuite et le restera. Pour dire merci : [☕ offrir un café](https://paypal.me/DavidNazar/3EUR) ou [🍺 une bière](https://paypal.me/DavidNazar/5EUR) (PayPal, montant libre).

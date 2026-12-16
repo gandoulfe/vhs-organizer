@@ -170,12 +170,18 @@ pre{background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px
 .mugs .m1{transform-origin:bottom right}.mugs .m2{transform-origin:bottom left;animation-name:cheers2}
 @keyframes cheers{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(14deg) translateX(6px)}}
 @keyframes cheers2{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(-14deg) translateX(-6px)}}
+.contact{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.ct{display:block;text-decoration:none;padding:30px;border-radius:22px;background:var(--glass);border:1px solid var(--stroke);transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .35s}
+.ct:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.3)}
+.ct span{font-size:32px;display:block;margin-bottom:14px}.ct h3{font-size:19px;margin-bottom:6px}.ct p{color:var(--muted);font-size:15px;margin-bottom:16px}
+.ct b{color:#ff9a9a;font-size:15px}
 footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
 
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:900px){
+  .contact{grid-template-columns:1fr}
   .easy-steps{grid-template-columns:1fr}
   section.wrap{padding-top:70px}
   .hero{grid-template-columns:1fr;padding-top:50px}.cassette-stage{order:-1}
@@ -201,6 +207,7 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
       <a href="#etapes">Comment ça marche</a>
       <a href="#installer">Installer</a>
       <a href="#soutenir">Soutenir</a>
+      <a href="#contact">Contact</a>
       <a class="btn small ghost" href="https://github.com/gandoulfe/vhs-organizer">GitHub</a>
     </div>
   </div>
@@ -394,8 +401,18 @@ cd vhs-organizer
   </details>
 </section>
 
+<section id="contact" class="wrap">
+  <div class="section-title reveal"><h2>Une question, un souci, une idée&nbsp;?</h2><p>Écrivez-moi sur GitHub : je lis tous les messages. Il suffit d'un compte GitHub gratuit.</p></div>
+  <div class="contact reveal">
+    <a class="ct" href="https://github.com/gandoulfe/vhs-organizer/issues/new?template=1-probleme.yml" target="_blank" rel="noopener"><span>🐞</span><h3>Signaler un problème</h3><p>Quelque chose ne marche pas comme prévu.</p><b>Écrire →</b></a>
+    <a class="ct" href="https://github.com/gandoulfe/vhs-organizer/issues/new?template=2-idee.yml" target="_blank" rel="noopener"><span>💡</span><h3>Proposer une idée</h3><p>Une fonction qui vous manque, une amélioration.</p><b>Écrire →</b></a>
+    <a class="ct" href="https://github.com/gandoulfe/vhs-organizer/issues/new?template=3-question.yml" target="_blank" rel="noopener"><span>💬</span><h3>Poser une question</h3><p>Ou simplement dire bonjour.</p><b>Écrire →</b></a>
+  </div>
+  <p class="meta reveal" style="text-align:center;margin-top:22px">Les messages sont publics : évitez d'y joindre des images de famille.</p>
+</section>
+
 <footer>
-  <div class="wrap">VHS Organizer · licence MIT · FFmpeg n'est pas inclus et reste la propriété de ses auteurs.<br>Apple, Mac et macOS sont des marques d'Apple Inc.<br><a href="mentions.html">Mentions légales & à propos</a> · <a href="https://github.com/gandoulfe/vhs-organizer">Code source</a></div>
+  <div class="wrap">VHS Organizer · licence MIT · FFmpeg n'est pas inclus et reste la propriété de ses auteurs.<br>Apple, Mac et macOS sont des marques d'Apple Inc.<br><a href="mentions.html">Mentions légales & à propos</a> · <a href="#contact">Contact</a> · <a href="https://github.com/gandoulfe/vhs-organizer">Code source</a></div>
 </footer>
 
 <script>
