@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VHS Organizer — vos cassettes de famille, enfin rangées</title>
+<meta name="description" content="App Mac gratuite qui découpe, date, synchronise et restaure vos cassettes VHS numérisées. 100 % local.">
+<link rel="icon" href="icon.png">
+<style>
+:root{
+  --night:#140f33; --night2:#291452; --violet:#5c2485; --coral:#ed5c6b; --pink:#f57373; --mint:#4dd9b3;
+  --text:#f4f0ff; --muted:#b9b0d6; --glass:rgba(255,255,255,.07); --stroke:rgba(255,255,255,.13);
+  --accent:linear-gradient(135deg,#fa7373,#b84cf2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:var(--text);
+  background:linear-gradient(180deg,var(--night),var(--night2) 40%,#1d0f3d);min-height:100vh;overflow-x:hidden;line-height:1.55}
+a{color:inherit}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55}
+.b1{width:60vw;height:60vw;background:var(--violet);left:-15vw;top:-10vw;animation:drift1 22s ease-in-out infinite alternate}
+.b2{width:45vw;height:45vw;background:var(--coral);right:-12vw;top:40vh;opacity:.35;animation:drift2 26s ease-in-out infinite alternate}
+.b3{width:40vw;height:40vw;background:#2b4bd6;left:30vw;bottom:-20vw;opacity:.3;animation:drift1 30s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(8vw,6vw) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-10vw,-8vw) scale(.9)}}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(20,15,51,.55);border-bottom:1px solid var(--stroke)}
+nav .wrap{display:flex;align-items:center;gap:14px;height:64px}
+nav img{width:34px;height:34px}
+nav b{font-size:18px;letter-spacing:-.01em}
+nav .links{margin-left:auto;display:flex;gap:22px;align-items:center}
+nav .links a{text-decoration:none;color:var(--muted);font-size:15px}
+nav .links a:hover{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:650;text-decoration:none;
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s;font-size:16px}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 10px 35px rgba(237,92,107,.45)}
+.btn.ghost{background:var(--glass);border:1px solid var(--stroke);color:var(--text)}
+.btn.small{padding:8px 16px;font-size:14px}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:90px 0 60px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--stroke);font-size:13px;color:var(--muted)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+h1{font-size:clamp(42px,6vw,74px);line-height:1.02;letter-spacing:-.035em;margin:20px 0 18px;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(90deg,#ff8a8a,#d06bff,#6be3c4,#ff8a8a);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.lead{font-size:20px;color:var(--muted);max-width:560px}
+.cta{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.meta{margin-top:18px;font-size:13px;color:var(--muted)}
+
+/* Cassette */
+.cassette-stage{position:relative;display:grid;place-items:center;perspective:900px}
+.cassette{width:min(440px,90%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.5));animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
+@keyframes float{0%,100%{transform:rotateX(8deg) rotateY(-14deg) translateY(0)}50%{transform:rotateX(4deg) rotateY(-6deg) translateY(-14px)}}
+.reel{transform-box:fill-box;transform-origin:center;animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.halo{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(237,92,107,.45),transparent 65%);filter:blur(20px);animation:pulse 4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
+
+/* App mockup */
+section{padding:70px 0}
+.section-title{text-align:center;max-width:720px;margin:0 auto 46px}
+.section-title h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
+.section-title p{color:var(--muted);font-size:18px}
+.window{border-radius:18px;background:rgba(18,12,40,.75);border:1px solid var(--stroke);box-shadow:0 50px 120px rgba(0,0,0,.55);overflow:hidden;
+  transform:perspective(1600px) rotateX(10deg);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.window.in{transform:perspective(1600px) rotateX(0)}
+.titlebar{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--stroke);background:rgba(255,255,255,.03)}
+.dot{width:12px;height:12px;border-radius:50%}
+.titlebar span{margin-left:14px;font-size:13px;color:var(--muted)}
+.app{display:grid;grid-template-columns:220px 1fr 260px;min-height:460px}
+.side{border-right:1px solid var(--stroke);padding:14px 10px;background:linear-gradient(180deg,rgba(20,15,51,.6),rgba(92,36,133,.35))}
+.tape{display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;margin-bottom:6px;font-size:13px}
+.tape.sel{background:rgba(64,120,255,.55)}
+.thumb{width:48px;height:36px;border-radius:6px;flex:none}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-top:3px}
+.main{padding:16px;display:flex;flex-direction:column;gap:12px}
+.screen{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#000;display:grid;place-items:center}
+.scene{position:absolute;inset:0 12%;overflow:hidden;background:linear-gradient(180deg,#ffb36b 0%,#ff7e7e 38%,#7b4bd6 70%)}
+.sun{position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:#ffe9a8;left:37%;top:22%;box-shadow:0 0 60px #ffd36b}
+.hill{position:absolute;left:-10%;right:-10%;border-radius:50% 50% 0 0}
+.h1{height:45%;bottom:-12%;background:#3a1f6e}.h2{height:38%;bottom:-18%;left:30%;background:#24124d}
+.scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.after{position:absolute;inset:0;clip-path:inset(0 0 0 50%);filter:saturate(1.35) contrast(1.12) brightness(1.05)}
+.before{filter:saturate(.55) sepia(.35) blur(.6px)}
+.curtain{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.6)}
+.curtain::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;
+  background:var(--accent);display:grid;place-items:center;font-size:14px;font-weight:700}
+.tag{position:absolute;top:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55)}
+.osd{position:absolute;right:16%;bottom:10%;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#fff;text-shadow:0 0 3px #000;letter-spacing:.05em}
+.wave{height:46px;border-radius:10px;background:rgba(0,0,0,.25);display:flex;align-items:center;gap:2px;padding:0 10px;position:relative;overflow:hidden}
+.wave i{flex:1;border-radius:2px;background:var(--mint);opacity:.85;animation:bar 1.4s ease-in-out infinite}
+.wave::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:var(--coral);box-shadow:0 0 8px var(--coral)}
+@keyframes bar{50%{transform:scaleY(.35)}}
+.timeline{position:relative;display:flex;gap:3px;height:26px}
+.timeline b{border-radius:7px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:700}
+.playhead{position:absolute;top:-4px;bottom:-4px;width:2px;background:#ff4d5e;box-shadow:0 0 8px #ff4d5e;animation:play 14s linear infinite}
+@keyframes play{from{left:0}to{left:100%}}
+.inspector{border-left:1px solid var(--stroke);padding:16px;background:rgba(255,255,255,.04);font-size:13px;display:flex;flex-direction:column;gap:10px}
+.field{background:rgba(0,0,0,.3);border-radius:8px;padding:8px 10px;border:1px solid var(--stroke)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.1);font-size:12px}
+.chip.ok{background:#2fae6f}
+
+/* Features */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:26px;position:relative;overflow:hidden;
+  transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .35s;opacity:0;transform:translateY(24px)}
+.card.in{opacity:1;transform:none}
+.card:hover{transform:translateY(-6px);border-color:rgba(255,255,255,.3)}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:22px;background:radial-gradient(400px circle at var(--x,50%) var(--y,0%),rgba(237,92,107,.25),transparent 40%);opacity:0;transition:opacity .3s}
+.card:hover::before{opacity:1}
+.ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--accent);margin-bottom:16px;box-shadow:0 8px 24px rgba(184,76,242,.35)}
+.card h3{font-size:19px;margin-bottom:8px;letter-spacing:-.01em}
+.card p{color:var(--muted);font-size:15px}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{padding:24px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--stroke)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  background:var(--accent);font-weight:800;margin-bottom:14px}
+.step h3{font-size:17px;margin-bottom:6px}.step p{color:var(--muted);font-size:14px}
+
+/* Big numbers */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+.stat b{display:block;font-size:44px;letter-spacing:-.03em;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--muted);font-size:14px}
+
+/* Privacy */
+.privacy{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;padding:40px;border-radius:28px;background:var(--glass);border:1px solid var(--stroke)}
+.lock{width:110px;height:110px;border-radius:30px;display:grid;place-items:center;font-size:52px;background:linear-gradient(135deg,#2fae6f,#4dd9b3);box-shadow:0 20px 50px rgba(77,217,179,.35)}
+
+/* Dedication */
+.dedication{text-align:center;padding:80px 24px}
+.dedication .frame{max-width:720px;margin:0 auto;padding:54px 40px;border-radius:28px;border:1px solid rgba(255,255,255,.18);
+  background:radial-gradient(circle at 50% 0,rgba(255,255,255,.08),transparent 70%)}
+.dedication .cam{font-size:30px;opacity:.75;margin-bottom:14px}
+.dedication h2{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-weight:500;font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}
+.dedication p{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-style:italic;font-size:20px;color:#e3dbff}
+
+/* Install */
+.install{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:28px}
+.box h3{margin-bottom:12px}
+.box ol{padding-left:20px;color:var(--muted)}.box li{margin:6px 0}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+pre{background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px;padding:14px 16px;margin:10px 0;overflow-x:auto}
+footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
+
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:50px}.cassette-stage{order:-1}
+  .app{grid-template-columns:1fr}.side,.inspector{display:none}
+  .grid,.steps,.stats,.install{grid-template-columns:1fr 1fr}.privacy{grid-template-columns:1fr;text-align:center}.lock{margin:0 auto}
+  nav .links a:not(.btn){display:none}
+}
+@media (max-width:560px){.grid,.steps,.stats,.install{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav>
+  <div class="wrap">
+    <img src="icon.png" alt="">
+    <b>VHS Organizer</b>
+    <div class="links">
+      <a href="#fonctions">Fonctions</a>
+      <a href="#etapes">Comment ça marche</a>
+      <a href="#installer">Installer</a>
+      <a class="btn small ghost" href="https://github.com/gandoulfe/vhs-organizer">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap hero">
+  <div>
+    <span class="eyebrow"><i></i> Gratuit · Open source · Pour Mac</span>
+    <h1>Vos cassettes VHS, <em>enfin rangées.</em></h1>
+    <p class="lead">Deux heures de souvenirs dans un seul fichier ? VHS Organizer repère chaque événement, lit la date incrustée par le caméscope, recale le son, ravive l'image — et exporte de jolies vidéos datées, prêtes pour votre galerie.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/gandoulfe/vhs-organizer/releases/latest">⬇&nbsp; Télécharger pour Mac</a>
+      <a class="btn ghost" href="#apercu">Voir l'app</a>
+    </div>
+    <p class="meta">Mac à puce Apple · macOS 14 ou plus récent · 100 % local</p>
+  </div>
+  <div class="cassette-stage">
+    <div class="halo"></div>
+    <svg class="cassette" viewBox="0 0 440 280" aria-label="Cassette VHS">
+      <defs>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2540"/><stop offset="1" stop-color="#151226"/></linearGradient>
+        <linearGradient id="label" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff6b6b"/><stop offset=".25" stop-color="#ffb36b"/><stop offset=".5" stop-color="#ffe46b"/>
+          <stop offset=".75" stop-color="#6be3c4"/><stop offset="1" stop-color="#8b6bff"/></linearGradient>
+        <radialGradient id="tape" cx=".5" cy=".5" r=".5"><stop offset=".3" stop-color="#5a3a26"/><stop offset="1" stop-color="#3a2416"/></radialGradient>
+      </defs>
+      <rect x="6" y="6" width="428" height="268" rx="22" fill="url(#body)" stroke="rgba(255,255,255,.15)" stroke-width="2"/>
+      <rect x="40" y="28" width="360" height="62" rx="10" fill="url(#label)"/>
+      <text x="58" y="68" font-family="-apple-system,Helvetica" font-weight="800" font-size="24" fill="#1d1238">VACANCES 1990</text>
+      <rect x="92" y="112" width="256" height="104" rx="16" fill="#0c0a18" stroke="rgba(255,255,255,.12)"/>
+      <circle cx="160" cy="164" r="40" fill="url(#tape)"/><circle cx="280" cy="164" r="30" fill="url(#tape)"/>
+      <g class="reel"><circle cx="160" cy="164" r="17" fill="#f1edf9"/>
+        <g fill="#6b6385"><rect x="157" y="147" width="6" height="12" rx="2"/><rect x="157" y="147" width="6" height="12" rx="2" transform="rotate(120 160 164)"/><rect x="157" y="147" width="6" height="12" rx="2" transform="rotate(240 160 164)"/></g></g>
+      <g class="reel"><circle cx="280" cy="164" r="17" fill="#f1edf9"/>
+        <g fill="#6b6385"><rect x="277" y="147" width="6" height="12" rx="2"/><rect x="277" y="147" width="6" height="12" rx="2" transform="rotate(120 280 164)"/><rect x="277" y="147" width="6" height="12" rx="2" transform="rotate(240 280 164)"/></g></g>
+      <path d="M60 274 L90 238 H350 L380 274" fill="#100d1e" stroke="rgba(255,255,255,.1)"/>
+      <circle cx="34" cy="246" r="7" fill="#0c0a18"/><circle cx="406" cy="246" r="7" fill="#0c0a18"/>
+    </svg>
+  </div>
+</header>
+
+<section id="apercu" class="wrap">
+  <div class="section-title reveal">
+    <h2>Tout votre montage, dans une seule fenêtre</h2>
+    <p>Liste des cassettes, lecteur image par image, vague du son, frise des séquences, retouche avant / après.</p>
+  </div>
+  <div class="window" id="win">
+    <div class="titlebar"><i class="dot" style="background:#ff5f57"></i><i class="dot" style="background:#febc2e"></i><i class="dot" style="background:#28c840"></i><span>Vacances 1990 · 2:03:56 · 10 séquences</span></div>
+    <div class="app">
+      <div class="side">
+        <div class="tape"><div class="thumb" style="background:linear-gradient(135deg,#ffb36b,#ff6b6b)"></div><div>Noël 1989<br><span class="pill" style="background:rgba(77,217,179,.2);color:#4dd9b3">Tout validé</span></div></div>
+        <div class="tape sel"><div class="thumb" style="background:linear-gradient(135deg,#ff7e7e,#7b4bd6)"></div><div>Vacances 1990<br><span class="pill" style="background:rgba(255,255,255,.2)">3/10 validées</span></div></div>
+        <div class="tape"><div class="thumb" style="background:linear-gradient(135deg,#6be3c4,#2b4bd6)"></div><div>Anniversaires<br><span class="pill" style="background:rgba(255,180,90,.2);color:#ffb45a">Analyse 64 %</span></div></div>
+        <div class="tape"><div class="thumb" style="background:linear-gradient(135deg,#d06bff,#ff8a8a)"></div><div>Mariage 1991<br><span class="pill" style="background:rgba(255,255,255,.12);color:#b9b0d6">À analyser</span></div></div>
+      </div>
+      <div class="main">
+        <div class="screen">
+          <div class="scene before"><div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div></div>
+          <div class="after"><div class="scene"><div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div></div></div>
+          <div class="scanlines"></div>
+          <span class="tag" style="left:14%">Avant</span><span class="tag" style="right:14%">Après</span>
+          <div class="curtain"></div>
+          <div class="osd">14:32<br>11/ 8/90</div>
+        </div>
+        <div class="wave" id="wave"></div>
+        <div class="timeline">
+          <b style="flex:18;background:#4078ff">1</b><b style="flex:3;background:#e8833a">2</b><b style="flex:5;background:#8e4de0">3</b>
+          <b style="flex:14;background:#3fa0c9">4</b><b style="flex:11;background:#e0446a">5</b><b style="flex:3;background:#5a5fd6">6</b>
+          <b style="flex:16;background:#9b6b5e">7</b><b style="flex:12;background:#2fa59a">8</b><b style="flex:17;background:#4a8bff;outline:2px solid #fff">9</b><b style="flex:24;background:#e0903a">10</b>
+          <div class="playhead"></div>
+        </div>
+      </div>
+      <div class="inspector">
+        <b style="font-size:15px">Séquence à décider <span class="pill" style="background:rgba(255,180,90,.25);color:#ffb45a">probable</span></b>
+        <div class="row"><span class="chip ok">✓ Valider (V)</span><span class="chip">✕ Refuser (R)</span></div>
+        <div style="color:var(--muted);font-size:12px">La date incrustée passe du 10 au 11 août 1990.</div>
+        <div class="field">Plage, château de sable</div>
+        <div class="field">1990-08-11</div>
+        <div class="row"><span class="chip">Début ici (I)</span><span class="chip">Fin ici (O)</span><span class="chip">Couper (C)</span><span class="chip">Fusionner (M)</span></div>
+        <div class="field" style="color:var(--muted)">✨ Auto : image terne, dominante jaune, léger souffle.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fonctions" class="wrap">
+  <div class="section-title reveal">
+    <h2>Pensé pour les cassettes de famille</h2>
+    <p>Tout ce qu'il faut pour transformer une bande de 2 heures en souvenirs bien rangés.</p>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="ic">📅</div><h3>Découpe par la date incrustée</h3><p>L'app lit « 11/ 8/90 » à l'écran et sépare chaque journée de tournage. Un simple changement de plan n'est pas un nouvel événement.</p></div>
+    <div class="card"><div class="ic">🎞️</div><h3>Précis à l'image près</h3><p>Image par image au clavier, début, fin, couper, fusionner — et ⌘Z pour tout annuler.</p></div>
+    <div class="card"><div class="ic">〰️</div><h3>Son enfin synchronisé</h3><p>Faites glisser la vague pour caler un claquement sur l'image. Plusieurs repères corrigent un son qui glisse au fil de la cassette.</p></div>
+    <div class="card"><div class="ic">🪄</div><h3>Retouche en direct</h3><p>Bruit, netteté, couleurs, dominantes, couleurs qui bavent, parasites du bas. Rideau avant / après pour comparer.</p></div>
+    <div class="card"><div class="ic">✨</div><h3>Correction automatique</h3><p>Chaque séquence est analysée — image et son — et reçoit des réglages adaptés, volontairement modérés.</p></div>
+    <div class="card"><div class="ic">🔊</div><h3>Son nettoyé</h3><p>Souffle, ronflement électrique, craquements, volume égalisé. Écoutez 10 secondes corrigées avant d'exporter.</p></div>
+    <div class="card"><div class="ic">📦</div><h3>Export propre</h3><p>Un MP4 par séquence, titre, description et date écrits dans le fichier. Votre galerie les range au bon jour.</p></div>
+    <div class="card"><div class="ic">🗂️</div><h3>Tous vos formats</h3><p>MP4, MOV… et aussi AVI, MPG, MKV : l'app prépare elle-même une copie de travail.</p></div>
+    <div class="card"><div class="ic">🌙</div><h3>Toute une étagère d'un coup</h3><p>Glissez un dossier : les cassettes s'analysent à la suite, avec pause et reprise à tout moment.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="stats">
+    <div class="stat"><b data-count="2">0</b><span>minutes pour analyser 2 h de cassette</span></div>
+    <div class="stat"><b data-count="0">0</b><span>octet envoyé sur Internet</span></div>
+    <div class="stat"><b data-count="1">0</b><span>vidéo par souvenir</span></div>
+    <div class="stat"><b data-count="100" data-suffix=" %">0</b><span>gratuit et open source</span></div>
+  </div>
+</section>
+
+<section id="etapes" class="wrap">
+  <div class="section-title reveal"><h2>Quatre étapes, c'est tout</h2></div>
+  <div class="steps reveal">
+    <div class="step"><h3>Déposez</h3><p>Glissez vos vidéos ou un dossier entier, sur le Mac ou sur un disque réseau.</p></div>
+    <div class="step"><h3>Analysez</h3><p>Environ 2 minutes par cassette de 2 heures : plans, noirs, dates.</p></div>
+    <div class="step"><h3>Corrigez</h3><p>Titres, dates, découpes, son, couleurs. Validez ce que vous gardez.</p></div>
+    <div class="step"><h3>Exportez</h3><p>Une vidéo nommée et datée par souvenir, dans le dossier de votre choix.</p></div>
+  </div>
+</section>
+
+<section class="wrap reveal">
+  <div class="privacy">
+    <div class="lock">🔒</div>
+    <div>
+      <h2 style="font-size:30px;margin-bottom:8px;letter-spacing:-.02em">Vos souvenirs restent chez vous</h2>
+      <p style="color:var(--muted);font-size:17px">Tout se passe sur votre Mac : aucun compte, aucun envoi, aucune mesure d'audience. Les vidéos d'origine ne sont jamais modifiées — l'app ne fait que les lire.</p>
+    </div>
+  </div>
+</section>
+
+<section class="dedication reveal">
+  <div class="frame">
+    <div class="cam">🎥</div>
+    <h2>À la mémoire de Papa, Sarkis,</h2>
+    <p>qui nous a filmés tout au long de notre enfance.<br>Grâce à lui, ces souvenirs existent.</p>
+  </div>
+</section>
+
+<section id="installer" class="wrap">
+  <div class="section-title reveal"><h2>Installer</h2><p>Mac à puce Apple (M1 ou plus récent), macOS 14 Sonoma ou plus récent.</p></div>
+  <div class="install reveal">
+    <div class="box">
+      <h3>Télécharger l'app</h3>
+      <ol>
+        <li>Téléchargez <b>VHS-Organizer.zip</b> et décompressez-le.</li>
+        <li>Glissez <b>VHS Organizer</b> dans Applications.</li>
+        <li>Premier lancement : clic droit → <b>Ouvrir</b>.</li>
+        <li>Recommandé : installez FFmpeg avec Homebrew.</li>
+      </ol>
+      <pre>brew install ffmpeg</pre>
+      <a class="btn primary" style="margin-top:8px" href="https://github.com/gandoulfe/vhs-organizer/releases/latest">⬇&nbsp; Télécharger</a>
+    </div>
+    <div class="box">
+      <h3>Compiler depuis le code</h3>
+      <p style="color:var(--muted)">Les outils en ligne de commande d'Apple suffisent, Xcode n'est pas nécessaire.</p>
+      <pre>xcode-select --install
+git clone https://github.com/gandoulfe/vhs-organizer
+cd vhs-organizer
+./build_app.sh</pre>
+      <a class="btn ghost" href="https://github.com/gandoulfe/vhs-organizer">Voir le code sur GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">VHS Organizer · licence MIT · FFmpeg n'est pas inclus et reste la propriété de ses auteurs.<br>Apple, Mac et macOS sont des marques d'Apple Inc.</div>
+</footer>
+
+<script>
+// Vague du son animée
+const wave = document.getElementById('wave');
+for (let i = 0; i < 90; i++) {
+  const b = document.createElement('i');
+  const h = 12 + Math.abs(Math.sin(i * .45) * 60 + Math.sin(i * 1.7) * 25) * (i % 17 === 0 ? 1.6 : 1);
+  b.style.height = Math.min(92, h) + '%';
+  b.style.animationDelay = (i * -0.05) + 's';
+  if (Math.abs(i - 45) < 2) b.style.background = '#ffd36b';
+  wave.appendChild(b);
+}
+// Apparitions au défilement
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in');
+  e.target.querySelectorAll('[data-count]').forEach(n => {
+    const to = +n.dataset.count, suf = n.dataset.suffix || '', t0 = performance.now();
+    const tick = t => { const p = Math.min(1, (t - t0) / 1200); n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))) + suf; if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  io.unobserve(e.target);
+}), { threshold: .15 });
+document.querySelectorAll('.reveal,.card,#win').forEach((el, i) => {
+  if (el.classList.contains('card')) el.style.transitionDelay = (i % 3) * 90 + 'ms';
+  io.observe(el);
+});
+// Halo qui suit la souris sur les cartes
+document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--x', (e.clientX - r.left) + 'px');
+  c.style.setProperty('--y', (e.clientY - r.top) + 'px');
+}));
+</script>
+</body>
+</html>
