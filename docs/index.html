@@ -64,6 +64,10 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#ff8a8a,#d06bff,#6be3c4
 
 /* App mockup */
 section{padding:70px 0}
+section.wrap{padding:110px 24px 0}
+#apercu{padding-top:60px}
+.section-title{margin-bottom:56px!important}
+.dedication{margin-top:40px}
 .section-title{text-align:center;max-width:720px;margin:0 auto 46px}
 .section-title h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;line-height:1.1;margin-bottom:12px}
 .section-title p{color:var(--muted);font-size:18px}
@@ -108,7 +112,7 @@ section{padding:70px 0}
 .chip.ok{background:#2fae6f}
 
 /* Features */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .card{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:26px;position:relative;overflow:hidden;
   transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .35s;opacity:0;transform:translateY(24px)}
 .card.in{opacity:1;transform:none}
@@ -127,7 +131,8 @@ section{padding:70px 0}
 .step h3{font-size:21px;margin-bottom:12px;letter-spacing:-.01em}.step p{color:var(--muted);font-size:16px;line-height:1.65}
 
 /* Big numbers */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;text-align:center;padding:40px 20px;border-radius:28px;background:rgba(255,255,255,.04);border:1px solid var(--stroke)}
+.stat span{display:block;margin-top:6px}
 .stat b{display:block;font-size:44px;letter-spacing:-.03em;background:var(--accent);-webkit-background-clip:text;background-clip:text;color:transparent}
 .stat span{color:var(--muted);font-size:14px}
 
@@ -144,18 +149,19 @@ section{padding:70px 0}
 .dedication p{font-family:"Iowan Old Style","Palatino",Georgia,serif;font-style:italic;font-size:20px;color:#e3dbff}
 
 /* Install */
-.install{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.install{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .box{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:28px}
 .box h3{margin-bottom:12px}
 .box ol{padding-left:20px;color:var(--muted)}.box li{margin:6px 0}
 code,pre{font-family:ui-monospace,Menlo,monospace;font-size:14px}
 pre{background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px;padding:14px 16px;margin:10px 0;overflow-x:auto}
-footer{padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
+footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
 
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
 @media (max-width:900px){
+  section.wrap{padding-top:70px}
   .hero{grid-template-columns:1fr;padding-top:50px}.cassette-stage{order:-1}
   .app{grid-template-columns:1fr}.side,.inspector{display:none}
   .grid,.steps,.stats,.install{grid-template-columns:1fr 1fr}.privacy{grid-template-columns:1fr;text-align:center}.lock{margin:0 auto}
