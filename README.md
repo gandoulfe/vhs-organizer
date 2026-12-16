@@ -55,6 +55,10 @@ L'app est créée dans `build/VHS Organizer.app`.
 | Lecture | AVFoundation / AVKit ; retouche en direct avec Core Image |
 | Export | FFmpeg (copie sans réencodage, ou HEVC matériel Apple), sinon AVFoundation |
 
+## Soutenir
+
+L'app est gratuite et le restera. Pour dire merci : [☕ offrir un café](https://paypal.me/DavidNazar/3EUR) ou [🍺 une bière](https://paypal.me/DavidNazar/5EUR) (PayPal, montant libre).
+
 ## Dédicace
 
 *À la mémoire de mon papa, Sarkis, qui nous a filmés tout au long de notre enfance. Grâce à lui, ces souvenirs existent.*

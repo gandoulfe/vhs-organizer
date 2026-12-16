@@ -125,6 +125,30 @@ struct AboutView: View {
             Text("Technologies").font(.headline).padding(.top, 6)
             Puce("SwiftUI, AVFoundation et Vision (Apple) pour l'interface, la lecture vidéo et la lecture de la date.")
             Puce("FFmpeg pour l'export, s'il est installé sur le Mac ; sinon, AVFoundation.")
+            // Soutien facultatif.
+            VStack(spacing: 10) {
+                Text("L'app vous a rendu service ?").font(.headline)
+                Text("Elle est gratuite et le restera. Si vous voulez dire merci :")
+                    .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                HStack(spacing: 12) {
+                    Link(destination: URL(string: "https://paypal.me/DavidNazar/3EUR")!) {
+                        Label("Offrir un café", systemImage: "cup.and.saucer.fill")
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Capsule().fill(.white.opacity(0.12)))
+                    }
+                    Link(destination: URL(string: "https://paypal.me/DavidNazar/5EUR")!) {
+                        Label("Offrir une bière", systemImage: "mug.fill")
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Capsule().fill(LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.45), Color(red: 0.72, green: 0.3, blue: 0.95)], startPoint: .leading, endPoint: .trailing)))
+                    }
+                }
+                .buttonStyle(.plain).foregroundStyle(.white)
+                Text("Paiement sur PayPal, montant libre.").font(.caption).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 18)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.05)))
+            .padding(.top, 10)
         }
     }
 
@@ -133,7 +157,7 @@ struct AboutView: View {
     private var mentions: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Éditeur").font(.headline)
-            Text("Logiciel développé pour un usage privé et familial. Il n'est ni vendu ni distribué publiquement.")
+            Text("Logiciel libre et gratuit (licence MIT), publié sur GitHub : github.com/gandoulfe/vhs-organizer. Les dons par PayPal sont facultatifs et ne donnent droit à aucune contrepartie.")
             Text("Données personnelles").font(.headline).padding(.top, 6)
             Puce("Aucune donnée n'est collectée, transmise ou partagée. L'app ne crée aucun compte et ne contient aucun outil de mesure d'audience.")
             Puce("Les vidéos restent là où elles sont. Les analyses (mesures d'images, dates lues, découpage) sont stockées uniquement sur ce Mac et peuvent être supprimées à tout moment.")

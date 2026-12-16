@@ -162,6 +162,14 @@ pre{background:rgba(0,0,0,.35);border:1px solid var(--stroke);border-radius:12px
 .es span{font-size:30px;display:block;margin-bottom:14px}.es h3{font-size:18px;margin-bottom:8px}.es p{color:var(--muted);font-size:15px}
 .more{margin-top:40px}.more summary{cursor:pointer;text-align:center;color:var(--muted);font-size:15px;padding:12px;list-style:none}
 .more summary::before{content:"▸ "}.more[open] summary::before{content:"▾ "}.more .install{margin-top:20px}
+.tip{text-align:center;padding:56px 40px;border-radius:28px;background:linear-gradient(135deg,rgba(250,115,115,.14),rgba(184,76,242,.14));border:1px solid var(--stroke)}
+.tip h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.03em;margin-bottom:12px}
+.tip>p{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
+.mugs{font-size:48px;margin-bottom:14px;display:flex;justify-content:center;gap:18px}
+.mugs span{display:inline-block;animation:cheers 3.2s ease-in-out infinite}
+.mugs .m1{transform-origin:bottom right}.mugs .m2{transform-origin:bottom left;animation-name:cheers2}
+@keyframes cheers{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(14deg) translateX(6px)}}
+@keyframes cheers2{0%,60%,100%{transform:rotate(0)}75%{transform:rotate(-14deg) translateX(-6px)}}
 footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--stroke)}
 
 .reveal{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
@@ -190,6 +198,7 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
       <a href="#fonctions">Fonctions</a>
       <a href="#etapes">Comment ça marche</a>
       <a href="#installer">Installer</a>
+      <a href="#soutenir">Soutenir</a>
       <a class="btn small ghost" href="https://github.com/gandoulfe/vhs-organizer">GitHub</a>
     </div>
   </div>
@@ -328,6 +337,19 @@ footer{margin-top:110px;padding:40px 0 60px;text-align:center;color:var(--muted)
       <h2 style="font-size:30px;margin-bottom:8px;letter-spacing:-.02em">Vos souvenirs restent chez vous</h2>
       <p style="color:var(--muted);font-size:17px">Tout se passe sur votre Mac : aucun compte, aucun envoi, aucune mesure d'audience. Les vidéos d'origine ne sont jamais modifiées — l'app ne fait que les lire.</p>
     </div>
+  </div>
+</section>
+
+<section class="wrap reveal" id="soutenir">
+  <div class="tip">
+    <div class="mugs"><span class="m1">☕</span><span class="m2">🍺</span></div>
+    <h2>L'app vous a rendu service&nbsp;?</h2>
+    <p>VHS Organizer est gratuit et le restera. Si vos souvenirs ont retrouvé une seconde vie et que vous voulez dire merci, vous pouvez m'offrir un café ou une bière.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn ghost" href="https://paypal.me/DavidNazar/3EUR" target="_blank" rel="noopener">☕&nbsp; Offrir un café</a>
+      <a class="btn primary" href="https://paypal.me/DavidNazar/5EUR" target="_blank" rel="noopener">🍺&nbsp; Offrir une bière</a>
+    </div>
+    <p class="meta">Paiement sécurisé sur PayPal · montant libre</p>
   </div>
 </section>
 
