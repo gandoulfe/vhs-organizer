@@ -46,7 +46,7 @@ struct ContentView: View {
             ZStack {
                 AppBackground()
                 if let tape = library.selectedTape {
-                    TapeDetailView(tape: tape).id(tape.id + (tape.copyReady ? "" : "-sans-copie"))
+                    TapeDetailView(tape: tape).id(tape.id + (tape.copyReady ? "" : "-sans-copie") + (tape.reachable ? "" : "-introuvable"))
                         .transition(.opacity.combined(with: .scale(scale: 0.98)))
                 } else {
                     DropHint(targeted: dropTargeted)

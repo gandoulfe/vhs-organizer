@@ -2,6 +2,7 @@ import AppKit
 import AVFoundation
 import CryptoKit
 import Foundation
+import UniformTypeIdentifiers
 
 /// Une cassette numérisée.
 @MainActor
@@ -18,6 +19,14 @@ final class Tape: ObservableObject, Identifiable {
     /// Préparation de la copie de travail (formats non lus par macOS, ex. AVI).
     @Published var preparing = false
     @Published var copyReady = false
+    /// Message si la copie de travail n'a pas pu être refaite.
+    @Published var copyError: String?
+    /// Export en cours : la copie de travail ne doit pas disparaître pendant la lecture.
+    var exporting = false
+    /// Retirée de la liste pendant un export : la copie sera effacée à la fin de l'export.
+    var removed = false
+    /// Le fichier d'origine était accessible au lancement (disque ou NAS branché).
+    let reachable: Bool
     /// Calage du son, mémorisé pour chaque cassette.
     @Published var audioSync = AudioSync() {
         didSet {
@@ -33,6 +42,7 @@ final class Tape: ObservableObject, Identifiable {
     init(url: URL) {
         self.url = url
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
+        reachable = attrs != nil
         size = (attrs?[.size] as? NSNumber)?.int64Value ?? 0
         modified = attrs?[.modificationDate] as? Date ?? .distantPast
         if let data = try? Data(contentsOf: cacheURL),
@@ -46,7 +56,7 @@ final class Tape: ObservableObject, Identifiable {
         if let data = (UserDefaults.standard.dictionary(forKey: "audioSync") as? [String: Data])?[cacheKey],
            let s = try? JSONDecoder().decode(AudioSync.self, from: data) { audioSync = s }
         copyReady = !needsCopy || FileManager.default.fileExists(atPath: copyURL.path)
-        if analysis == nil {
+        if analysis == nil && reachable {
             Task { [url, needsCopy] in
                 let d = needsCopy ? await WorkingCopy.probe(url).duration
                                   : try? await AVURLAsset(url: url).load(.duration).seconds
@@ -289,11 +299,47 @@ final class Library: ObservableObject {
         }
         selection = tapes.first?.id
         cleanWorkingCopies()
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.refreshUnreachable() }
+        }
+    }
+
+    /// Recharge les vidéos devenues accessibles (disque ou NAS rebranché) avec leur découpage.
+    func refreshUnreachable() {
+        var changed = false
+        for (i, t) in tapes.enumerated() where !t.reachable && FileManager.default.fileExists(atPath: t.url.path) {
+            tapes[i] = Tape(url: t.url)
+            changed = true
+        }
+        if changed { cleanWorkingCopies() }
+    }
+
+    /// Refait la copie de travail d'une cassette déjà découpée, sans toucher au découpage.
+    func rebuildCopy(_ tape: Tape) {
+        guard tape.needsCopy, !tape.copyReady, !tape.preparing, tape.reachable else { return }
+        tape.preparing = true
+        tape.progress = 0
+        tape.copyError = nil
+        Task {
+            defer { tape.preparing = false }
+            do {
+                try await WorkingCopy.make(from: tape.url, to: tape.copyURL) { p in
+                    Task { @MainActor in tape.progress = p }
+                }
+                tape.copyReady = true
+                self.objectWillChange.send()
+            } catch {
+                tape.copyError = error.localizedDescription
+            }
+        }
     }
 
     /// Au lancement : supprime les copies de travail qui ne servent plus
     /// (vidéo retirée, déplacée ou modifiée, préparation interrompue).
     private func cleanWorkingCopies() {
+        // Un disque ou un NAS débranché change l'identité de ses vidéos : on ne supprime rien
+        // tant que toutes les vidéos de la liste ne sont pas accessibles.
+        guard tapes.allSatisfy(\.reachable) else { return }
         let keep = Set(tapes.filter(\.needsCopy).map { $0.copyURL.lastPathComponent })
         let files = (try? FileManager.default.contentsOfDirectory(at: WorkingCopy.dir, includingPropertiesForKeys: nil)) ?? []
         for f in files where !keep.contains(f.lastPathComponent) {
@@ -338,7 +384,9 @@ final class Library: ObservableObject {
 
     func remove(_ tape: Tape) {
         tapes.removeAll { $0.id == tape.id }
-        if tape.needsCopy { try? FileManager.default.removeItem(at: tape.copyURL) }
+        tape.removed = true
+        // Pendant un export, la copie est encore lue : elle sera effacée à la fin de l'export.
+        if tape.needsCopy && !tape.exporting { try? FileManager.default.removeItem(at: tape.copyURL) }
         saveList()
     }
 
@@ -347,7 +395,8 @@ final class Library: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
-        panel.allowedContentTypes = [.movie, .mpeg4Movie, .quickTimeMovie]
+        let exts = WorkingCopy.nativeExtensions.union(WorkingCopy.otherExtensions)
+        panel.allowedContentTypes = [.movie] + exts.sorted().compactMap { UTType(filenameExtension: $0) }
         panel.message = L("Choisissez des vidéos ou un dossier entier")
         if panel.runModal() == .OK { add(urls: panel.urls) }
     }
@@ -363,7 +412,7 @@ final class Library: ObservableObject {
             guard let self else { return }
             while true {
                 if self.queuePaused { break }
-                let next: Tape? = only.map { $0.status == .analyzed ? nil : $0 } ?? self.tapes.first { $0.status == .pending }
+                let next: Tape? = only.map { $0.status == .analyzed ? nil : $0 } ?? self.tapes.first { $0.status == .pending && $0.reachable }
                 guard let tape = next else { break }
                 await self.analyze(tape)
                 if only != nil { break }

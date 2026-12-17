@@ -240,7 +240,13 @@ struct ExportSheet: View {
         done = 0
         total = segs.count
         message = nil
+        tape.exporting = true
         task = Task {
+            defer {
+                tape.exporting = false
+                // Cassette retirée de la liste pendant l'export : on efface maintenant sa copie.
+                if tape.removed && tape.needsCopy { try? FileManager.default.removeItem(at: tape.copyURL) }
+            }
             do {
                 let dir = try await Exporter.export(tape: tape.mediaURL, tapeName: tape.name, segments: segs,
                                                     to: URL(fileURLWithPath: folderPath), reencode: reencode,

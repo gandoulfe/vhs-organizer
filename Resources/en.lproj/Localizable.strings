@@ -316,3 +316,7 @@
 
 "· 1 séquence" = "· 1 sequence";
 "1 séquence" = "1 sequence";
+"Vidéo introuvable" = "Video not found";
+"Branchez le disque ou le NAS qui contient cette vidéo, puis réessayez. Votre découpage est conservé." = "Connect the drive or NAS that holds this video, then try again. Your edits are kept.";
+"La copie de travail n'a pas pu être refaite" = "The working copy could not be rebuilt";
+"Votre découpage est conservé." = "Your edits are kept.";

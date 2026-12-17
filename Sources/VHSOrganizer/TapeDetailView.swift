@@ -334,7 +334,11 @@ struct TapeDetailView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            if tape.analysis == nil {
+            if !tape.reachable {
+                MissingSourceView(tape: tape)
+            } else if tape.analysis != nil && !tape.copyReady {
+                RebuildCopyView(tape: tape)
+            } else if tape.analysis == nil {
                 // Avant l'analyse : la vidéo à gauche, la grande action à droite.
                 HStack(spacing: 16) {
                     VStack(spacing: 8) {
@@ -476,6 +480,51 @@ struct TapeDetailView: View {
         .sheet(isPresented: $showExport) {
             ExportSheet(tape: tape, selection: selection)
         }
+    }
+}
+
+/// Vidéo d'origine inaccessible (disque ou NAS débranché) : le découpage est conservé.
+struct MissingSourceView: View {
+    @EnvironmentObject var library: Library
+    let tape: Tape
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "externaldrive.badge.exclamationmark").font(.system(size: 48)).foregroundStyle(.orange)
+            Text("Vidéo introuvable").font(.title2.bold())
+            Text("Branchez le disque ou le NAS qui contient cette vidéo, puis réessayez. Votre découpage est conservé.")
+                .foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(tape.url.path).font(.caption.monospaced()).foregroundStyle(.tertiary).lineLimit(2).truncationMode(.middle)
+            Button("Réessayer") { library.refreshUnreachable() }.buttonStyle(.borderedProminent).tint(Theme.coral)
+        }
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Cassette déjà découpée dont la copie de travail a disparu : on la refait, le découpage reste intact.
+struct RebuildCopyView: View {
+    @EnvironmentObject var library: Library
+    @ObservedObject var tape: Tape
+
+    var body: some View {
+        VStack(spacing: 18) {
+            if let e = tape.copyError {
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 48)).foregroundStyle(.orange)
+                Text("La copie de travail n'a pas pu être refaite").font(.title2.bold())
+                Text(e).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Button("Réessayer") { library.rebuildCopy(tape) }.buttonStyle(.borderedProminent).tint(Theme.coral)
+            } else {
+                Text("Préparation de la vidéo").font(.title2.bold())
+                ProgressRing(progress: tape.progress, subtitle: nil)
+                Text(LF("Ce format (%@) n'est pas lu par macOS : l'app en fait d'abord une copie MP4 de travail. L'original n'est pas modifié.", tape.url.pathExtension.uppercased()))
+                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text("Votre découpage est conservé.").font(.callout).foregroundStyle(.secondary)
+            }
+        }
+        .padding(40)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { library.rebuildCopy(tape) }
     }
 }
 

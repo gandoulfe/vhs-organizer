@@ -66,11 +66,13 @@ enum WorkingCopy {
         p.standardOutput = out
         p.standardError = err
         let collected = LockedData()
+        let lines = LineSplitter()
         out.fileHandleForReading.readabilityHandler = { h in
             let d = h.availableData
             guard !d.isEmpty else { return }
             collected.append(d)
-            if let onLine, let s = String(data: d, encoding: .utf8) { s.split(separator: "\n").forEach { onLine(String($0)) } }
+            // Une ligne peut arriver en deux morceaux : on ne transmet que les lignes complètes.
+            if let onLine { lines.feed(d).forEach(onLine) }
         }
         let errData = LockedData()
         err.fileHandleForReading.readabilityHandler = { h in
@@ -83,20 +85,42 @@ enum WorkingCopy {
                     out.fileHandleForReading.readabilityHandler = nil
                     err.fileHandleForReading.readabilityHandler = nil
                     collected.append(out.fileHandleForReading.readDataToEndOfFile())
+                    errData.append(err.fileHandleForReading.readDataToEndOfFile())
                     if proc.terminationStatus == 0 {
                         c.resume(returning: collected.data)
                     } else if proc.terminationReason == .uncaughtSignal {
                         c.resume(throwing: CancellationError())
                     } else {
                         let msg = String(data: errData.data, encoding: .utf8) ?? ""
-                        c.resume(throwing: Exporter.ExportError.failed(L("Lecture du fichier impossible :") + " " + msg.prefix(300)))
+                        c.resume(throwing: Exporter.ExportError.failed(L("Lecture du fichier impossible :") + " " + msg.trimmingCharacters(in: .whitespacesAndNewlines).suffix(600)))
                     }
                 }
-                do { try p.run() } catch { c.resume(throwing: error) }
+                do {
+                    try p.run()
+                    // Pause demandée juste avant le démarrage : on arrête tout de suite.
+                    if Task.isCancelled { p.terminate() }
+                } catch { c.resume(throwing: error) }
             }
         } onCancel: {
-            p.terminate()
+            // terminate() sur un programme pas encore lancé fait planter l'app.
+            if p.isRunning { p.terminate() }
         }
+    }
+}
+
+/// Découpe un flux en lignes complètes, même quand une ligne arrive en plusieurs morceaux.
+final class LineSplitter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pending = Data()
+    func feed(_ d: Data) -> [String] {
+        lock.lock(); defer { lock.unlock() }
+        pending.append(d)
+        var out: [String] = []
+        while let i = pending.firstIndex(of: 0x0A) {
+            out.append(String(decoding: pending[pending.startIndex..<i], as: UTF8.self))
+            pending.removeSubrange(pending.startIndex...i)
+        }
+        return out
     }
 }
 
