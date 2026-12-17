@@ -27,7 +27,7 @@ Une cassette de famille numérisée, c'est souvent 2 heures d'un seul fichier : 
 
 ## Installation (sans Terminal)
 
-Configuration : Mac à puce Apple (M1 ou plus récent), macOS 14 Sonoma ou plus récent.
+Configuration : Mac à puce Apple ou Intel, macOS 14 Sonoma ou plus récent.
 
 1. **[Télécharger VHS Organizer](https://github.com/gandoulfe/vhs-organizer/releases/latest/download/VHS-Organizer.zip)** puis double-cliquez sur le fichier `.zip`.
 2. Glissez **VHS Organizer** dans le dossier Applications.

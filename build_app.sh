@@ -11,9 +11,12 @@ cat > build/vfs.yaml <<VFS
   "name": "/Library/Developer/CommandLineTools/usr/include/swift",
   "contents": [ { "type": "file", "name": "module.modulemap", "external-contents": "$PWD/build/empty.modulemap" } ] } ] }
 VFS
-FLAGS=(-vfsoverlay build/vfs.yaml -Xcc -ivfsoverlay -Xcc build/vfs.yaml -parse-as-library -target arm64-apple-macosx14.0 -swift-version 5)
+FLAGS=(-vfsoverlay build/vfs.yaml -Xcc -ivfsoverlay -Xcc build/vfs.yaml -parse-as-library -swift-version 5)
 # swiftc direct : évite SwiftPM (son manifeste ne se lie pas avec certaines installations des Command Line Tools).
-swiftc -O "${FLAGS[@]}" Sources/VHSOrganizer/*.swift -o build/VHSOrganizer
+# App universelle : une version pour puce Apple et une pour Intel, réunies dans un seul fichier.
+swiftc -O "${FLAGS[@]}" -target arm64-apple-macosx14.0 Sources/VHSOrganizer/*.swift -o build/VHSOrganizer-arm64
+swiftc -O "${FLAGS[@]}" -target x86_64-apple-macosx14.0 Sources/VHSOrganizer/*.swift -o build/VHSOrganizer-x86_64
+lipo -create build/VHSOrganizer-arm64 build/VHSOrganizer-x86_64 -output build/VHSOrganizer
 APP="build/VHS Organizer.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

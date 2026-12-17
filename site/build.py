@@ -75,7 +75,7 @@ def head_seo(lang, page, title, desc, body_for_faq=None):
             '@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'VHS Organizer',
             'description': desc, 'url': url(lang), 'image': og_img, 'inLanguage': lang,
             'applicationCategory': 'MultimediaApplication', 'applicationSubCategory': 'Video editing',
-            'operatingSystem': 'macOS 14+ (Apple silicon)', 'softwareVersion': VERSION, 'downloadUrl': DL,
+            'operatingSystem': 'macOS 14+ (Apple silicon, Intel)', 'softwareVersion': VERSION, 'downloadUrl': DL,
             'fileSize': '1.4MB', 'license': 'https://opensource.org/licenses/MIT', 'isAccessibleForFree': True,
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'},
             'author': {'@type': 'Person', 'name': 'David Nazar', 'url': 'https://github.com/gandoulfe'},
